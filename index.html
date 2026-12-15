@@ -164,4 +164,357 @@
       </p>
 
       <p style="font-size:12px; color:#64748b;">
-        Altitude estimada a partir 
+        Altitude estimada a partir de um Modelo Digital
+        de Terreno com resolução de 10 metros.
+        Informação preliminar que não substitui
+        levantamentos topográficos ou estudos técnicos.
+      </p>
+
+    </aside>
+
+  </main>
+
+  <footer>
+    GeoBuild Porto | Projeto desenvolvido por Tiago Cardoso
+    <br>
+    Dados cartográficos © OpenStreetMap contributors
+  </footer>
+
+  <!-- Bibliotecas -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script>
+
+  <script>
+
+    // =====================================================
+    // GEOBUILD PORTO - VERSÃO 0.1.1
+    // MAPA INTERATIVO + CONSULTA DE ALTITUDE
+    // =====================================================
+
+    // -----------------------------------------------------
+    // 1. SISTEMA DE COORDENADAS
+    // -----------------------------------------------------
+
+    proj4.defs(
+      "EPSG:3763",
+      "+proj=tmerc " +
+      "+lat_0=39.66825833333333 " +
+      "+lon_0=-8.133108333333334 " +
+      "+k=1 " +
+      "+x_0=0 " +
+      "+y_0=0 " +
+      "+ellps=GRS80 " +
+      "+units=m " +
+      "+no_defs"
+    );
+
+
+    // -----------------------------------------------------
+    // 2. CRIAR MAPA DO PORTO
+    // -----------------------------------------------------
+
+    const map = L.map("map").setView(
+      [41.1579, -8.6291],
+      12
+    );
+
+    L.tileLayer(
+      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+      }
+    ).addTo(map);
+
+
+    // -----------------------------------------------------
+    // 3. VARIÁVEIS
+    // -----------------------------------------------------
+
+    let marker = null;
+
+    let dadosAltitude = null;
+
+    let carregamentoConcluido = false;
+
+    let ultimoPonto = null;
+
+    const campoLatitude =
+      document.getElementById("latitude");
+
+    const campoLongitude =
+      document.getElementById("longitude");
+
+    const campoAltitude =
+      document.getElementById("altitude");
+
+    const campoDeclividade =
+      document.getElementById("declividade");
+
+    const campoStatus =
+      document.getElementById("status");
+
+
+    // -----------------------------------------------------
+    // 4. CARREGAR DADOS DE ALTITUDE
+    // -----------------------------------------------------
+
+    async function carregarAltitude() {
+
+      campoAltitude.textContent = "A carregar...";
+
+      try {
+
+        const resposta = await fetch(
+          "./altitude_porto.json.gz"
+        );
+
+        if (!resposta.ok) {
+          throw new Error(
+            "Não foi possível obter os dados de altitude."
+          );
+        }
+
+        if (!resposta.body) {
+          throw new Error(
+            "O navegador não disponibilizou os dados."
+          );
+        }
+
+        if (typeof DecompressionStream === "undefined") {
+          throw new Error(
+            "Este navegador não suporta descompressão GZIP."
+          );
+        }
+
+        // Descomprimir o ficheiro GZIP
+
+        const fluxo = resposta.body.pipeThrough(
+          new DecompressionStream("gzip")
+        );
+
+        const texto = await new Response(fluxo).text();
+
+        const resultado = JSON.parse(texto);
+
+        // Verificar a estrutura dos dados
+
+        if (
+          resultado.crs !== "EPSG:3763" ||
+          !Number.isInteger(resultado.largura) ||
+          !Number.isInteger(resultado.altura) ||
+          resultado.largura <= 0 ||
+          resultado.altura <= 0 ||
+          !Number.isFinite(resultado.origem_x) ||
+          !Number.isFinite(resultado.origem_y) ||
+          !Number.isFinite(resultado.pixel_x) ||
+          !Number.isFinite(resultado.pixel_y) ||
+          resultado.pixel_x === 0 ||
+          resultado.pixel_y === 0 ||
+          !Array.isArray(resultado.dados) ||
+          resultado.dados.length !== resultado.altura
+        ) {
+          throw new Error(
+            "O ficheiro de altitude tem uma estrutura inválida."
+          );
+        }
+
+        dadosAltitude = resultado;
+
+        carregamentoConcluido = true;
+
+        campoStatus.textContent =
+          "Dados altimétricos carregados com sucesso.";
+
+        campoAltitude.textContent =
+          "Clique no mapa para consultar";
+
+        // Se o utilizador já clicou, atualizar o resultado
+
+        if (ultimoPonto !== null) {
+          atualizarAltitude(
+            ultimoPonto.lat,
+            ultimoPonto.lng
+          );
+        }
+
+        console.log(
+          "GeoBuild Porto: altitude carregada."
+        );
+
+      } catch (erro) {
+
+        console.error(
+          "Erro ao carregar altitude:",
+          erro
+        );
+
+        campoAltitude.textContent =
+          "Dados indisponíveis";
+
+        campoStatus.textContent =
+          "Não foi possível carregar a altitude.";
+
+      }
+    }
+
+
+    // -----------------------------------------------------
+    // 5. CONSULTAR ALTITUDE
+    // -----------------------------------------------------
+
+    function consultarAltitude(latitude, longitude) {
+
+      if (!dadosAltitude) {
+        return null;
+      }
+
+      // Converter latitude e longitude para EPSG:3763
+
+      const coordenadas = proj4(
+        "EPSG:4326",
+        "EPSG:3763",
+        [longitude, latitude]
+      );
+
+      const x = coordenadas[0];
+      const y = coordenadas[1];
+
+      // Calcular a posição na grelha
+
+      const coluna = Math.floor(
+        (x - dadosAltitude.origem_x) /
+        dadosAltitude.pixel_x
+      );
+
+      const linha = Math.floor(
+        (y - dadosAltitude.origem_y) /
+        dadosAltitude.pixel_y
+      );
+
+      // Verificar se o ponto está dentro do raster
+
+      if (
+        linha < 0 ||
+        coluna < 0 ||
+        linha >= dadosAltitude.altura ||
+        coluna >= dadosAltitude.largura
+      ) {
+        return null;
+      }
+
+      // Consultar o valor
+
+      const linhaDados = dadosAltitude.dados[linha];
+
+      if (!Array.isArray(linhaDados)) {
+        return null;
+      }
+
+      const altitude = linhaDados[coluna];
+
+      if (
+        typeof altitude !== "number" ||
+        !Number.isFinite(altitude)
+      ) {
+        return null;
+      }
+
+      return altitude;
+    }
+
+
+    // -----------------------------------------------------
+    // 6. ATUALIZAR PAINEL DE ALTITUDE
+    // -----------------------------------------------------
+
+    function atualizarAltitude(latitude, longitude) {
+
+      if (!carregamentoConcluido) {
+
+        campoAltitude.textContent =
+          "A aguardar dados...";
+
+        return;
+      }
+
+      const altitude = consultarAltitude(
+        latitude,
+        longitude
+      );
+
+      if (altitude === null) {
+
+        campoAltitude.textContent =
+          "Sem dados nesta localização";
+
+      } else {
+
+        campoAltitude.textContent =
+          altitude.toFixed(1) + " m";
+
+      }
+    }
+
+
+    // -----------------------------------------------------
+    // 7. INTERAÇÃO COM O MAPA
+    // -----------------------------------------------------
+
+    map.on("click", function(event) {
+
+      const lat = event.latlng.lat;
+      const lng = event.latlng.lng;
+
+      ultimoPonto = {
+        lat: lat,
+        lng: lng
+      };
+
+      // Mostrar coordenadas
+
+      campoLatitude.textContent =
+        lat.toFixed(6);
+
+      campoLongitude.textContent =
+        lng.toFixed(6);
+
+      // Remover marcador anterior
+
+      if (marker !== null) {
+        map.removeLayer(marker);
+      }
+
+      // Criar novo marcador
+
+      marker = L.marker(
+        [lat, lng]
+      ).addTo(map);
+
+      marker.bindPopup(
+        "Localização selecionada"
+      ).openPopup();
+
+      // Consultar altitude
+
+      atualizarAltitude(lat, lng);
+
+      // Declividade será integrada noutra versão
+
+      campoDeclividade.textContent =
+        "Dados ainda não integrados";
+
+    });
+
+
+    // -----------------------------------------------------
+    // 8. INICIAR APLICAÇÃO
+    // -----------------------------------------------------
+
+    carregarAltitude();
+
+  </script>
+
+</body>
+</html>
