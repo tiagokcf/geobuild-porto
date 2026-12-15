@@ -16,6 +16,7 @@ href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
   --bg:#f3f6f8;
   --text:#243746;
   --border:#d5e1e8;
+  --muted:#526575;
 }
 
 * { box-sizing:border-box; }
@@ -33,8 +34,15 @@ header {
   padding:18px 24px;
 }
 
-header h1 { margin:0; font-size:27px; }
-header p { margin:6px 0 0; font-size:14px; }
+header h1 {
+  margin:0;
+  font-size:27px;
+}
+
+header p {
+  margin:6px 0 0;
+  font-size:14px;
+}
 
 .layout {
   display:flex;
@@ -47,15 +55,23 @@ header p { margin:6px 0 0; font-size:14px; }
 }
 
 .sidebar {
-  width:370px;
+  width:390px;
   padding:20px;
   background:white;
   border-left:1px solid var(--border);
   overflow-wrap:anywhere;
 }
 
-h2 { font-size:20px; margin-top:0; }
-h3 { font-size:16px; color:var(--primary); }
+h2 {
+  font-size:20px;
+  margin-top:0;
+}
+
+h3 {
+  font-size:16px;
+  color:var(--primary);
+  margin-top:20px;
+}
 
 .card {
   background:#eef4f7;
@@ -64,9 +80,9 @@ h3 { font-size:16px; color:var(--primary); }
   margin:15px 0;
 }
 
-.card p { line-height:1.5; }
-
-label { cursor:pointer; }
+.card p {
+  line-height:1.5;
+}
 
 input[type="search"] {
   width:100%;
@@ -97,34 +113,6 @@ button {
   cursor:wait;
 }
 
-.secondary-button {
-  background:white;
-  border:1px solid var(--accent);
-  color:var(--primary);
-  border-radius:6px;
-  padding:10px;
-  width:100%;
-  margin-top:8px;
-}
-
-.choice {
-  display:flex;
-  gap:9px;
-  align-items:center;
-  margin:11px 0;
-}
-
-.small {
-  font-size:12px;
-  color:#526575;
-  line-height:1.6;
-}
-
-.status {
-  font-size:13px;
-  line-height:1.5;
-}
-
 .result {
   width:100%;
   display:block;
@@ -136,13 +124,23 @@ button {
   margin-top:6px;
 }
 
+.choice {
+  display:flex;
+  gap:9px;
+  align-items:center;
+  margin:11px 0;
+  cursor:pointer;
+}
+
 .info-row {
-  padding:8px 0;
+  padding:9px 0;
   border-bottom:1px solid var(--border);
   line-height:1.5;
 }
 
-.info-row:last-child { border:0; }
+.info-row:last-child {
+  border:0;
+}
 
 .info-label {
   font-weight:bold;
@@ -150,9 +148,32 @@ button {
   margin-bottom:3px;
 }
 
-.layer-status {
+.small {
   font-size:12px;
-  margin-top:10px;
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.status {
+  font-size:13px;
+  line-height:1.5;
+}
+
+.summary-item {
+  margin:9px 0;
+  padding:10px;
+  background:white;
+  border-left:4px solid #176b87;
+  border-radius:4px;
+  line-height:1.5;
+}
+
+.summary-item.attention {
+  border-left-color:#c77b16;
+}
+
+.summary-item.pending {
+  border-left-color:#64748b;
 }
 
 footer {
@@ -169,22 +190,60 @@ footer {
 }
 
 @media(max-width:768px) {
-  .layout { flex-direction:column; }
-  #map { min-height:420px; }
-  .sidebar { width:100%; border-left:0; }
+  .layout {
+    flex-direction:column;
+  }
+
+  #map {
+    min-height:420px;
+  }
+
+  .sidebar {
+    width:100%;
+    border-left:0;
+  }
 }
 
 @media print {
-  header, #map, .search-card, .map-card,
-  .layers-card, .ads-card, .print-button,
-  footer, #search-status, #data-status {
+  header,
+  #map,
+  .search-card,
+  .map-card,
+  .layers-card,
+  .ads-card,
+  .print-button,
+  footer,
+  #search-status,
+  #data-status,
+  #wms-status {
     display:none !important;
   }
 
-  .layout { display:block; }
-  .sidebar { width:100%; border:0; }
-  .card { break-inside:avoid; }
-  body { background:white; }
+  body {
+    background:white;
+    color:black;
+  }
+
+  .layout {
+    display:block;
+  }
+
+  .sidebar {
+    width:100%;
+    border:0;
+    padding:0;
+  }
+
+  .card {
+    background:white;
+    border:1px solid #ddd;
+    break-inside:avoid;
+  }
+
+  .summary-item {
+    border:1px solid #ddd;
+    border-left:4px solid #176b87;
+  }
 }
 </style>
 </head>
@@ -206,7 +265,9 @@ footer {
   <h2>Pesquisar localização</h2>
 
   <form id="search-form">
-    <label for="address-input">Endereço no Porto</label>
+    <label for="address-input">
+      Endereço no Porto
+    </label>
 
     <input
       id="address-input"
@@ -216,8 +277,10 @@ footer {
       required
     >
 
-    <button class="primary-button"
-      id="search-button" type="submit">
+    <button
+      class="primary-button"
+      id="search-button"
+      type="submit">
       Procurar endereço
     </button>
   </form>
@@ -230,7 +293,7 @@ footer {
 </section>
 
 <section class="card map-card">
-  <h3>Visualização</h3>
+  <h3>Visualização do mapa</h3>
 
   <label class="choice">
     <input type="radio" name="map-type"
@@ -252,7 +315,7 @@ footer {
 </section>
 
 <section class="card layers-card">
-  <h3>Informação urbanística oficial</h3>
+  <h3>Camadas oficiais do Porto</h3>
 
   <label class="choice">
     <input type="checkbox" class="pdm-layer"
@@ -284,24 +347,32 @@ footer {
     Áreas de reabilitação urbana
   </label>
 
-  <p class="small">
-    Fonte: Câmara Municipal do Porto, serviço WMS
-    do Plano Diretor Municipal.
-  </p>
-
-  <p id="wms-status" class="layer-status"
-    role="status">
+  <p id="wms-status" class="small" role="status">
     Camadas opcionais desativadas.
   </p>
 </section>
 
 <section class="card" id="report-card">
 
-  <h2>Informações da localização</h2>
+  <h2>Relatório territorial preliminar</h2>
+
+  <p class="small">
+    Info Building Porto
+    <br>
+    Consulta realizada em:
+    <span id="report-date">---</span>
+  </p>
+
+  <h3>1. Identificação da localização</h3>
 
   <div class="info-row">
-    <span class="info-label">Endereço</span>
+    <span class="info-label">Morada</span>
     <span id="address">Selecione uma localização</span>
+  </div>
+
+  <div class="info-row">
+    <span class="info-label">Freguesia</span>
+    <span id="parish">A identificar</span>
   </div>
 
   <div class="info-row">
@@ -314,6 +385,8 @@ footer {
     <span id="longitude">---</span>
   </div>
 
+  <h3>2. Características físicas</h3>
+
   <div class="info-row">
     <span class="info-label">Altitude estimada</span>
     <span id="altitude">A carregar...</span>
@@ -324,57 +397,137 @@ footer {
     <span id="declividade">A carregar...</span>
   </div>
 
-  <h3>Urbanismo</h3>
-
   <div class="info-row">
-    <span class="info-label">Qualificação do solo</span>
-    <span id="soil-class">Aguardando localização</span>
+    <span class="info-label">Declividade percentual</span>
+    <span id="slope-percent">A calcular</span>
   </div>
 
   <div class="info-row">
-    <span class="info-label">Condicionantes</span>
-    <span id="restrictions">
-      Consulte as camadas oficiais disponíveis.
+    <span class="info-label">Interpretação do relevo</span>
+    <span id="terrain-description">
+      Aguardando localização.
     </span>
   </div>
 
+  <h3>3. Enquadramento urbanístico</h3>
+
+  <div class="info-row">
+    <span class="info-label">Qualificação funcional</span>
+    <span id="soil-class">Aguardando consulta</span>
+  </div>
+
+  <div class="info-row">
+    <span class="info-label">Subcategoria urbanística</span>
+    <span id="soil-subclass">Aguardando consulta</span>
+  </div>
+
+  <div class="info-row">
+    <span class="info-label">Qualificação operativa</span>
+    <span id="soil-operative">Aguardando consulta</span>
+  </div>
+
+  <div class="info-row">
+    <span class="info-label">Zonas non aedificandi</span>
+    <span id="no-build">Aguardando consulta</span>
+  </div>
+
+  <h3>4. Riscos e condicionantes</h3>
+
+  <div class="info-row">
+    <span class="info-label">Áreas inundáveis</span>
+    <span id="flood-risk">Aguardando consulta</span>
+  </div>
+
+  <div class="info-row">
+    <span class="info-label">
+      Instabilidade de vertentes
+    </span>
+    <span id="slope-risk">Aguardando consulta</span>
+  </div>
+
+  <div class="info-row">
+    <span class="info-label">Salvaguarda arqueológica</span>
+    <span id="archaeology">Aguardando consulta</span>
+  </div>
+
+  <div class="info-row">
+    <span class="info-label">Servidões e restrições</span>
+    <span id="restrictions">Aguardando consulta</span>
+  </div>
+
+  <h3>5. Contexto territorial</h3>
+
+  <div class="info-row">
+    <span class="info-label">
+      Área de Reabilitação Urbana
+    </span>
+    <span id="aru-status">Aguardando consulta</span>
+  </div>
+
+  <div class="info-row">
+    <span class="info-label">Zonamento acústico</span>
+    <span id="acoustic">Aguardando consulta</span>
+  </div>
+
+  <h3>6. Síntese preliminar</h3>
+
+  <div id="summary">
+    <p>Selecione uma localização para gerar a síntese.</p>
+  </div>
+
+  <h3>7. Fontes e limitações</h3>
+
   <p class="small">
-    As informações do PDM são preliminares.
-    A consulta por ponto não identifica os limites
-    legais de uma propriedade nem comprova
-    viabilidade construtiva.
+    <strong>Altitude e declividade:</strong>
+    Modelo Digital de Terreno processado para
+    o Info Building Porto, com resolução de 10 metros.
+    Os valores representam células raster e não
+    medições topográficas no terreno.
   </p>
 
-  <button type="button"
+  <p class="small">
+    <strong>Urbanismo:</strong>
+    Câmara Municipal do Porto, serviço WMS do PDM.
+    A disponibilidade e a data de referência
+    dependem de cada camada consultada.
+  </p>
+
+  <p class="small">
+    <strong>Morada:</strong>
+    OpenStreetMap/Nominatim.
+    A localização e o número de porta podem
+    ser aproximados ou estar indisponíveis.
+  </p>
+
+  <p class="small">
+    Este relatório não identifica juridicamente
+    uma propriedade, não determina a edificabilidade
+    e não substitui informação prévia municipal,
+    levantamento topográfico, estudo geotécnico
+    ou parecer técnico.
+  </p>
+
+  <button
+    type="button"
     class="primary-button print-button"
     id="print-report">
     Gerar relatório / Guardar PDF
   </button>
+
 </section>
 
 <section class="card ads-card">
-  <h3>Terrenos disponíveis</h3>
+  <h3>Anúncios de terrenos</h3>
 
   <p>
-    Espaço reservado para anúncios de terrenos
-    publicados pelos proprietários.
-  </p>
-
-  <p class="small">
-    A publicação de anúncios será disponibilizada
-    após a implementação do formulário de submissão
-    e das regras de verificação.
+    Funcionalidade reservada para publicação
+    futura de terrenos disponibilizados
+    voluntariamente pelos anunciantes.
   </p>
 </section>
 
 <p id="data-status" class="status" role="status">
-  A carregar dados geoespaciais...
-</p>
-
-<p class="small">
-  Dados altimétricos: MDT de 10 metros.
-  Cartografia urbanística: Município do Porto.
-  Mapas-base: OpenStreetMap e fornecedores externos.
+  A carregar dados geográficos...
 </p>
 
 </aside>
@@ -384,8 +537,6 @@ footer {
   Info Building Porto | Tiago Cardoso
   <br>
   Informação geoespacial preliminar.
-  Não substitui avaliações técnicas ou informação
-  urbanística vinculativa.
 </footer>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -395,10 +546,20 @@ footer {
 "use strict";
 
 // =====================================================
-// INFO BUILDING PORTO - VERSÃO 0.2.0
+// INFO BUILDING PORTO
+// RELATÓRIO TERRITORIAL PRELIMINAR
 // =====================================================
 
-// Sistema de coordenadas do MDT
+// -----------------------------------------------------
+// CONFIGURAÇÃO
+// -----------------------------------------------------
+
+const WMS_URL =
+  "https://geopdm.cm-porto.pt/geoserver/PDM_2021mai_RDP/ows";
+
+const NOME_PROJETO = "Info Building Porto";
+
+const NODATA_TEXTO = "Não verificado";
 
 proj4.defs(
   "EPSG:3763",
@@ -409,7 +570,7 @@ proj4.defs(
 );
 
 // -----------------------------------------------------
-// MAPA E ZOOM
+// MAPA
 // -----------------------------------------------------
 
 const map = L.map("map", {
@@ -418,7 +579,6 @@ const map = L.map("map", {
 }).setView([41.1579,-8.6291],12);
 
 const bases = {
-
   ruas:L.tileLayer(
     "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
     {
@@ -450,7 +610,7 @@ const bases = {
   )
 };
 
-let baseAtual=bases.ruas;
+let baseAtual = bases.ruas;
 baseAtual.addTo(map);
 
 document.querySelectorAll(
@@ -469,13 +629,10 @@ document.querySelectorAll(
 });
 
 // -----------------------------------------------------
-// WMS OFICIAL DO PORTO
+// CAMADAS WMS
 // -----------------------------------------------------
 
-const WMS_URL=
-  "https://geopdm.cm-porto.pt/geoserver/PDM_2021mai_RDP/ows";
-
-const wmsConfig={
+const wmsConfig = {
   solo:"PDM_1A_PO_CQS",
   riscos:"PDM_1C_PO_CRN_AA2",
   condicionantes:"PDM_2C_PC_SRUP",
@@ -483,8 +640,10 @@ const wmsConfig={
   aru:"PDM_4I_IS_ARUA_D"
 };
 
-const wmsCamadas={};
-const wmsEstado=document.getElementById("wms-status");
+const wmsCamadas = {};
+
+const wmsEstado =
+  document.getElementById("wms-status");
 
 Object.entries(wmsConfig).forEach(([chave,nome])=>{
   const camada=L.tileLayer.wms(WMS_URL,{
@@ -498,9 +657,8 @@ Object.entries(wmsConfig).forEach(([chave,nome])=>{
   });
 
   camada.on("tileerror",()=>{
-    wmsEstado.textContent=
-      "Algumas imagens do PDM não carregaram. " +
-      "O serviço municipal pode estar indisponível.";
+    wmsEstado.textContent =
+      "Algumas imagens do PDM não carregaram.";
   });
 
   wmsCamadas[chave]=camada;
@@ -514,42 +672,59 @@ document.querySelectorAll(".pdm-layer").forEach(opcao=>{
 
     if(opcao.checked){
       camada.addTo(map);
-      wmsEstado.textContent=
+      wmsEstado.textContent =
         "Camadas oficiais ativadas.";
     }else{
       map.removeLayer(camada);
-      wmsEstado.textContent=
+      wmsEstado.textContent =
         "Visualização atualizada.";
     }
   });
 });
 
 // -----------------------------------------------------
-// ELEMENTOS DA INTERFACE
+// INTERFACE
 // -----------------------------------------------------
 
-const campos={
+const campos = {
   endereco:document.getElementById("address"),
+  freguesia:document.getElementById("parish"),
   latitude:document.getElementById("latitude"),
   longitude:document.getElementById("longitude"),
   altitude:document.getElementById("altitude"),
   declividade:document.getElementById("declividade"),
-  solo:document.getElementById("soil-class"),
-  restricoes:document.getElementById("restrictions"),
+  declivePercent:document.getElementById("slope-percent"),
+  relevo:document.getElementById("terrain-description"),
+  data:document.getElementById("report-date"),
   estado:document.getElementById("data-status"),
   pesquisa:document.getElementById("search-status"),
   resultados:document.getElementById("search-results"),
   entrada:document.getElementById("address-input"),
-  botao:document.getElementById("search-button")
+  botao:document.getElementById("search-button"),
+  resumo:document.getElementById("summary")
+};
+
+const camposPDM = {
+  solo:"soil-class",
+  subsolo:"soil-subclass",
+  operativa:"soil-operative",
+  naoEdificavel:"no-build",
+  inundacao:"flood-risk",
+  instabilidade:"slope-risk",
+  arqueologia:"archaeology",
+  restricoes:"restrictions",
+  aru:"aru-status",
+  acustica:"acoustic"
 };
 
 let marcador=null;
 let ultimoPonto=null;
+let consultaAtual=0;
 let pesquisaEmCurso=false;
 let ultimaPesquisa=0;
-let consultaPDM=0;
+let ultimaGeocodificacao=0;
 
-const camadas={
+const camadas = {
   altitude:{
     ficheiro:"./altitude_porto.json.gz",
     dados:null,
@@ -565,7 +740,74 @@ const camadas={
 };
 
 // -----------------------------------------------------
-// CARREGAR DADOS RASTER
+// FUNÇÕES AUXILIARES
+// -----------------------------------------------------
+
+function escrever(id,texto){
+  const elemento=document.getElementById(id);
+  if(elemento)elemento.textContent=texto;
+}
+
+function formatarData(){
+  return new Date().toLocaleString("pt-PT",{
+    dateStyle:"long",
+    timeStyle:"short"
+  });
+}
+
+function limparPDM(){
+  Object.values(camposPDM).forEach(id=>{
+    escrever(id,"A consultar...");
+  });
+}
+
+function valorPropriedade(objeto,chaves){
+  if(!objeto || typeof objeto!=="object"){
+    return null;
+  }
+
+  for(const chave of chaves){
+    const valor=objeto[chave];
+
+    if(
+      valor!==null &&
+      valor!==undefined &&
+      String(valor).trim()!==""
+    ){
+      return String(valor).trim();
+    }
+  }
+
+  return null;
+}
+
+function propriedadesLegiveis(objeto){
+  if(!objeto || typeof objeto!=="object"){
+    return "";
+  }
+
+  const ignorar=new Set([
+    "uuid","id","id_objeto","geometry",
+    "geom","the_geom","bbox","fid"
+  ]);
+
+  return Object.entries(objeto)
+    .filter(([chave,valor])=>
+      !ignorar.has(chave.toLowerCase()) &&
+      valor!==null &&
+      valor!==undefined &&
+      typeof valor!=="object" &&
+      String(valor).trim()!==""
+    )
+    .slice(0,5)
+    .map(([chave,valor])=>
+      chave.replaceAll("_"," ")+": "+valor
+    )
+    .join("; ");
+}
+
+// -----------------------------------------------------
+// CARREGAR RASTERS
 // -----------------------------------------------------
 
 function validarGrelha(dados,nome){
@@ -653,7 +895,9 @@ function consultarGrelha(dados,x,y){
     linha<0 || coluna<0 ||
     linha>=dados.altura ||
     coluna>=dados.largura
-  )return null;
+  ){
+    return null;
+  }
 
   const valor=dados.dados[linha][coluna];
 
@@ -701,6 +945,46 @@ function atualizarRasters(lat,lng){
       ? "Sem dados nesta localização"
       : valor.toFixed(1)+" "+camada.unidade;
   });
+
+  atualizarInterpretacao();
+}
+
+function atualizarInterpretacao(){
+  const texto=campos.declividade.textContent;
+  const graus=parseFloat(texto);
+
+  if(!Number.isFinite(graus)){
+    campos.declivePercent.textContent="Não disponível";
+    campos.relevo.textContent=
+      "Não existem dados suficientes para interpretar a inclinação.";
+    atualizarResumo();
+    return;
+  }
+
+  const percentagem=Math.tan(
+    graus*Math.PI/180
+  )*100;
+
+  campos.declivePercent.textContent=
+    percentagem.toFixed(1)+" %";
+
+  let descricao;
+
+  if(graus<5){
+    descricao="Inclinação relativamente suave.";
+  }else if(graus<15){
+    descricao="Inclinação intermédia.";
+  }else if(graus<30){
+    descricao="Inclinação acentuada.";
+  }else{
+    descricao="Inclinação muito acentuada.";
+  }
+
+  campos.relevo.textContent=
+    descricao+
+    " Valor estimado para uma célula de 10 metros.";
+
+  atualizarResumo();
 }
 
 function atualizarEstado(){
@@ -715,48 +999,145 @@ function atualizarEstado(){
 }
 
 // -----------------------------------------------------
-// CONSULTA WMS GETFEATUREINFO
+// GEOCODIFICAÇÃO INVERSA
 // -----------------------------------------------------
 
-function textoAtributos(objeto){
-  if(!objeto || typeof objeto!=="object")return "";
+async function obterMorada(lat,lng,identificador){
+  campos.endereco.textContent=
+    "A identificar morada aproximada...";
 
-  const ignorar=new Set([
-    "geometry","geom","the_geom","bbox"
-  ]);
+  const espera=Math.max(
+    0,
+    1100-(Date.now()-ultimaGeocodificacao)
+  );
 
-  return Object.entries(objeto)
-    .filter(([chave,valor])=>
-      !ignorar.has(chave.toLowerCase()) &&
-      valor!==null &&
-      typeof valor!=="object" &&
-      String(valor).trim()!==""
-    )
-    .slice(0,8)
-    .map(([chave,valor])=>chave+": "+valor)
-    .join(" | ");
+  if(espera>0){
+    await new Promise(resolve=>setTimeout(resolve,espera));
+  }
+
+  if(identificador!==consultaAtual)return;
+
+  ultimaGeocodificacao=Date.now();
+
+  try{
+    const parametros=new URLSearchParams({
+      lat:String(lat),
+      lon:String(lng),
+      format:"jsonv2",
+      addressdetails:"1",
+      zoom:"18"
+    });
+
+    const resposta=await fetch(
+      "https://nominatim.openstreetmap.org/reverse?"+
+      parametros.toString(),
+      {
+        headers:{
+          "Accept":"application/json"
+        }
+      }
+    );
+
+    if(!resposta.ok){
+      throw new Error("Morada indisponível.");
+    }
+
+    const resultado=await resposta.json();
+
+    if(identificador!==consultaAtual)return;
+
+    const endereco=resultado.address||{};
+
+    const rua=
+      endereco.road ||
+      endereco.pedestrian ||
+      endereco.residential ||
+      endereco.path ||
+      null;
+
+    const numero=endereco.house_number||null;
+
+    const localidade=
+      endereco.city ||
+      endereco.town ||
+      endereco.municipality ||
+      "Porto";
+
+    if(rua){
+      campos.endereco.textContent=
+        rua+
+        (numero?", "+numero:"")+
+        ", "+localidade+
+        (numero?"":" (número não disponível)");
+    }else{
+      campos.endereco.textContent=
+        "Morada não identificada. Consulte as coordenadas.";
+    }
+
+  }catch(erro){
+    if(identificador!==consultaAtual)return;
+
+    campos.endereco.textContent=
+      "Morada indisponível. Consulte as coordenadas.";
+  }
+
+  atualizarResumo();
 }
 
-async function consultarPDM(latlng){
-  const identificador=++consultaPDM;
+// -----------------------------------------------------
+// CONSULTAS WMS
+// -----------------------------------------------------
 
-  campos.solo.textContent="A consultar PDM...";
-  campos.restricoes.textContent=
-    "Consulte as camadas de condicionantes no mapa.";
+const consultasPDM=[
+  {
+    nome:"funcional",
+    camada:"RDP_QSFUNCIONAL_PL"
+  },
+  {
+    nome:"operativa",
+    camada:"RDP_QSOPERATIVA_PL"
+  },
+  {
+    nome:"naoEdificavel",
+    camada:"RDP_ZNAEDIFICANDI_PL"
+  },
+  {
+    nome:"inundacao",
+    camada:"AA2_AINUNDAVEIS_PL"
+  },
+  {
+    nome:"instabilidade",
+    camada:"AA2_ZIPINSTAVEL_PL"
+  },
+  {
+    nome:"arqueologia",
+    camada:"RDP_ASARQUEOLOGICA_PL"
+  },
+  {
+    nome:"restricoes",
+    camada:"PDM_2C_PC_SRUP"
+  },
+  {
+    nome:"aru",
+    camada:"ARUS"
+  },
+  {
+    nome:"acustica",
+    camada:"RDP_ZACUSTICO_PL"
+  }
+];
 
-  const ponto=map.latLngToContainerPoint(latlng);
+function parametrosFeatureInfo(camada,latlng){
   const tamanho=map.getSize();
   const bbox=map.getBounds();
+  const ponto=map.latLngToContainerPoint(latlng);
 
-  // WMS 1.1.1 com coordenadas geográficas:
-  // BBOX em longitude,latitude.
-
-  const parametros=new URLSearchParams({
+  return new URLSearchParams({
     SERVICE:"WMS",
     VERSION:"1.1.1",
     REQUEST:"GetFeatureInfo",
-    LAYERS:"RDP_QSFUNCIONAL_PL",
-    QUERY_LAYERS:"RDP_QSFUNCIONAL_PL",
+    LAYERS:camada,
+    QUERY_LAYERS:camada,
     STYLES:"",
     SRS:"EPSG:4326",
     BBOX:[
@@ -770,47 +1151,201 @@ async function consultarPDM(latlng){
     X:String(Math.round(ponto.x)),
     Y:String(Math.round(ponto.y)),
     INFO_FORMAT:"application/json",
-    FEATURE_COUNT:"3"
+    FEATURE_COUNT:"5"
   });
+}
+
+async function consultarUmaCamada(config,latlng,identificador){
+  const campoId=camposPDM[config.nome];
 
   try{
+    const parametros=parametrosFeatureInfo(
+      config.camada,
+      latlng
+    );
+
     const resposta=await fetch(
       WMS_URL+"?"+parametros.toString()
     );
 
     if(!resposta.ok){
-      throw new Error("Consulta municipal indisponível.");
+      throw new Error("Consulta indisponível.");
     }
 
     const resultado=await resposta.json();
 
-    if(identificador!==consultaPDM)return;
+    if(identificador!==consultaAtual)return;
 
     const elementos=Array.isArray(resultado.features)
       ? resultado.features
       : [];
 
     if(elementos.length===0){
-      campos.solo.textContent=
-        "Sem informação devolvida para este ponto.";
+      escrever(
+        campoId,
+        "Não identificado na camada consultada"
+      );
       return;
     }
 
     const propriedades=elementos[0].properties||{};
-    const descricao=textoAtributos(propriedades);
 
-    campos.solo.textContent=descricao ||
-      "Elemento encontrado, sem atributos legíveis.";
+    if(config.nome==="funcional"){
+      const categoria=valorPropriedade(
+        propriedades,
+        ["obs_c_espaco","categoria","designacao"]
+      );
+
+      const subcategoria=valorPropriedade(
+        propriedades,
+        ["obs_sc_espaco","subcategoria"]
+      );
+
+      const freguesia=valorPropriedade(
+        propriedades,
+        ["freguesia"]
+      );
+
+      escrever(
+        camposPDM.solo,
+        categoria||"Categoria não identificada"
+      );
+
+      escrever(
+        camposPDM.subsolo,
+        subcategoria||"Subcategoria não identificada"
+      );
+
+      if(freguesia){
+        campos.freguesia.textContent=freguesia;
+      }
+
+      return;
+    }
+
+    const descricao=propriedadesLegiveis(
+      propriedades
+    );
+
+    escrever(
+      campoId,
+      descricao ||
+      "Interseção identificada na cartografia municipal"
+    );
 
   }catch(erro){
-    if(identificador!==consultaPDM)return;
+    if(identificador!==consultaAtual)return;
 
-    console.warn("Consulta PDM:",erro);
-
-    campos.solo.textContent=
-      "Consulta automática indisponível. " +
-      "Ative a camada no mapa para visualização.";
+    escrever(
+      campoId,
+      "Não verificado: consulta indisponível"
+    );
   }
+}
+
+async function consultarTodasCamadas(lat,lng,identificador){
+  limparPDM();
+
+  const latlng=L.latLng(lat,lng);
+
+  const resultados=await Promise.allSettled(
+    consultasPDM.map(config=>
+      consultarUmaCamada(
+        config,
+        latlng,
+        identificador
+      )
+    )
+  );
+
+  if(identificador!==consultaAtual)return;
+
+  if(resultados.some(r=>r.status==="rejected")){
+    console.warn(
+      "Algumas consultas municipais não foram concluídas."
+    );
+  }
+
+  atualizarResumo();
+}
+
+// -----------------------------------------------------
+// SÍNTESE
+// -----------------------------------------------------
+
+function atualizarResumo(){
+  if(!ultimoPonto)return;
+
+  const resumo=campos.resumo;
+  resumo.replaceChildren();
+
+  function adicionar(texto,tipo){
+    const elemento=document.createElement("div");
+    elemento.className="summary-item "+(tipo||"");
+    elemento.textContent=texto;
+    resumo.appendChild(elemento);
+  }
+
+  const graus=parseFloat(
+    campos.declividade.textContent
+  );
+
+  if(Number.isFinite(graus)){
+    adicionar(
+      "Relevo: "+campos.relevo.textContent,
+      graus>=15?"attention":""
+    );
+  }
+
+  const categoria=document.getElementById(
+    "soil-class"
+  ).textContent;
+
+  const subcategoria=document.getElementById(
+    "soil-subclass"
+  ).textContent;
+
+  if(
+    categoria &&
+    !categoria.includes("consultar") &&
+    !categoria.includes("identificada")
+  ){
+    adicionar(
+      "Enquadramento urbanístico: "+
+      categoria+
+      ". "+subcategoria
+    );
+  }
+
+  const verificacoes=[
+    ["Zonas non aedificandi","no-build"],
+    ["Áreas inundáveis","flood-risk"],
+    ["Instabilidade de vertentes","slope-risk"],
+    ["Salvaguarda arqueológica","archaeology"]
+  ];
+
+  verificacoes.forEach(([nome,id])=>{
+    const texto=document.getElementById(id).textContent;
+
+    if(
+      texto &&
+      !texto.startsWith("Não identificado") &&
+      !texto.startsWith("Não verificado") &&
+      !texto.startsWith("A consultar")
+    ){
+      adicionar(
+        nome+": existe informação cartografada que merece verificação.",
+        "attention"
+      );
+    }
+  });
+
+  adicionar(
+    "A análise corresponde a uma localização pontual. "+
+    "A avaliação de uma propriedade exige confirmar "+
+    "os seus limites e as regras urbanísticas aplicáveis.",
+    "pending"
+  );
 }
 
 // -----------------------------------------------------
@@ -818,17 +1353,27 @@ async function consultarPDM(latlng){
 // -----------------------------------------------------
 
 function selecionarLocalizacao(lat,lng,endereco){
-  if(!Number.isFinite(lat) ||
-     !Number.isFinite(lng))return;
+  if(
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng)
+  )return;
+
+  const identificador=++consultaAtual;
 
   ultimoPonto={lat,lng};
 
   campos.latitude.textContent=lat.toFixed(6);
   campos.longitude.textContent=lng.toFixed(6);
-  campos.endereco.textContent=
-    endereco||"Ponto selecionado no mapa";
+  campos.data.textContent=formatarData();
 
-  if(marcador)map.removeLayer(marcador);
+  campos.freguesia.textContent="A identificar...";
+
+  campos.endereco.textContent=
+    endereco||"A identificar morada...";
+
+  if(marcador){
+    map.removeLayer(marcador);
+  }
 
   marcador=L.marker([lat,lng]).addTo(map);
 
@@ -837,14 +1382,23 @@ function selecionarLocalizacao(lat,lng,endereco){
   ).openPopup();
 
   atualizarRasters(lat,lng);
-  consultarPDM(L.latLng(lat,lng));
+
+  consultarTodasCamadas(
+    lat,lng,identificador
+  );
+
+  if(!endereco){
+    obterMorada(
+      lat,lng,identificador
+    );
+  }
 }
 
 map.on("click",evento=>{
   selecionarLocalizacao(
     evento.latlng.lat,
     evento.latlng.lng,
-    "Ponto selecionado no mapa"
+    null
   );
 });
 
@@ -896,7 +1450,11 @@ document.getElementById("search-form")
     const resposta=await fetch(
       "https://nominatim.openstreetmap.org/search?"+
       parametros.toString(),
-      {headers:{"Accept":"application/json"}}
+      {
+        headers:{
+          "Accept":"application/json"
+        }
+      }
     );
 
     if(!resposta.ok){
@@ -905,8 +1463,10 @@ document.getElementById("search-form")
 
     const resultados=await resposta.json();
 
-    if(!Array.isArray(resultados) ||
-       resultados.length===0){
+    if(
+      !Array.isArray(resultados) ||
+      resultados.length===0
+    ){
       campos.pesquisa.textContent=
         "Nenhuma morada encontrada.";
       return;
@@ -919,10 +1479,13 @@ document.getElementById("search-form")
       const lat=Number(resultado.lat);
       const lng=Number(resultado.lon);
 
-      if(!Number.isFinite(lat) ||
-         !Number.isFinite(lng))return;
+      if(
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng)
+      )return;
 
       const botao=document.createElement("button");
+
       botao.type="button";
       botao.className="result";
       botao.textContent=resultado.display_name;
@@ -931,10 +1494,13 @@ document.getElementById("search-form")
         map.setView([lat,lng],18);
 
         selecionarLocalizacao(
-          lat,lng,resultado.display_name
+          lat,
+          lng,
+          resultado.display_name
         );
 
         campos.resultados.replaceChildren();
+
         campos.pesquisa.textContent=
           "Localização selecionada.";
       });
@@ -944,6 +1510,7 @@ document.getElementById("search-form")
 
   }catch(erro){
     console.error(erro);
+
     campos.pesquisa.textContent=
       "Não foi possível pesquisar agora.";
   }finally{
@@ -972,6 +1539,7 @@ document.getElementById("print-report")
 // -----------------------------------------------------
 
 atualizarEstado();
+
 carregarCamada("altitude");
 carregarCamada("declividade");
 
