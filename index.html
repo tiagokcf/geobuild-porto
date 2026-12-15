@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>GeoBuild Porto | Conheça o terreno antes de investir</title>
+  <title>Info Building Porto | Conheça o terreno antes de investir</title>
 
   <link
     rel="stylesheet"
@@ -26,17 +26,18 @@
     header {
       background: #173b52;
       color: white;
-      padding: 18px 24px;
+      padding: 20px 24px;
     }
 
     header h1 {
       margin: 0;
-      font-size: 26px;
+      font-size: 27px;
     }
 
     header p {
       margin: 6px 0 0;
       font-size: 14px;
+      color: #dce9f0;
     }
 
     .container {
@@ -46,30 +47,103 @@
 
     #map {
       flex: 1;
-      min-height: 500px;
+      min-height: 550px;
     }
 
     .sidebar {
-      width: 320px;
-      padding: 24px;
+      width: 350px;
+      padding: 22px;
       background: white;
       border-left: 1px solid #ddd;
+      overflow-wrap: anywhere;
     }
 
     .sidebar h2 {
       margin-top: 0;
-      font-size: 20px;
+      font-size: 21px;
+    }
+
+    .search-box {
+      margin-bottom: 22px;
+    }
+
+    .search-box label {
+      display: block;
+      font-weight: bold;
+      margin-bottom: 8px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #b9c8d3;
+      border-radius: 7px;
+      font-size: 15px;
+    }
+
+    button {
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .search-button {
+      width: 100%;
+      margin-top: 10px;
+      padding: 12px;
+      border: none;
+      border-radius: 7px;
+      background: #176b87;
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .search-button:hover {
+      background: #12556b;
+    }
+
+    .search-button:disabled {
+      background: #8198a4;
+      cursor: wait;
+    }
+
+    .search-results {
+      margin-top: 10px;
+    }
+
+    .result-button {
+      display: block;
+      width: 100%;
+      padding: 10px;
+      margin-top: 6px;
+      text-align: left;
+      background: #eef4f7;
+      border: 1px solid #d5e1e8;
+      border-radius: 6px;
+      color: #243746;
+      line-height: 1.4;
+    }
+
+    .result-button:hover {
+      background: #dcecf3;
     }
 
     .info {
-      margin-top: 20px;
-      padding: 15px;
+      margin-top: 18px;
+      padding: 16px;
       background: #eef4f7;
       border-radius: 8px;
     }
 
+    .info h3 {
+      margin-top: 0;
+      font-size: 17px;
+      color: #173b52;
+    }
+
     .info p {
-      line-height: 1.6;
+      line-height: 1.5;
+      margin: 12px 0;
     }
 
     .label {
@@ -79,14 +153,58 @@
     .status {
       font-size: 13px;
       color: #526575;
-      margin-top: 16px;
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: #526575;
+      line-height: 1.5;
+    }
+
+    .map-options {
+      margin-top: 18px;
+      padding: 14px;
+      background: #f5f8fa;
+      border-radius: 8px;
+    }
+
+    .map-options h3 {
+      margin: 0 0 12px;
+      font-size: 16px;
+    }
+
+    .map-choice {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin: 10px 0;
+      cursor: pointer;
+    }
+
+    .map-choice input {
+      accent-color: #176b87;
+    }
+
+    .source-note {
+      font-size: 12px;
+      color: #526575;
+      line-height: 1.6;
+      margin-top: 18px;
     }
 
     footer {
-      padding: 15px;
+      padding: 18px;
       text-align: center;
       font-size: 12px;
       color: #64748b;
+      line-height: 1.7;
+    }
+
+    :focus-visible {
+      outline: 3px solid #e5a000;
+      outline-offset: 2px;
     }
 
     @media (max-width: 768px) {
@@ -95,12 +213,13 @@
       }
 
       #map {
-        min-height: 400px;
+        min-height: 420px;
       }
 
       .sidebar {
         width: 100%;
         border-left: none;
+        border-top: 1px solid #ddd;
       }
     }
   </style>
@@ -108,384 +227,749 @@
 
 <body>
 
-  <header>
-    <h1>GeoBuild Porto</h1>
-    <p>Conheça o terreno antes de investir.</p>
-  </header>
+<header>
+  <h1>Info Building Porto</h1>
+  <p>Conheça o terreno antes de investir.</p>
+</header>
 
-  <main class="container">
+<main class="container">
 
-    <div
-      id="map"
-      aria-label="Mapa interativo do Porto"
-    ></div>
+  <div
+    id="map"
+    aria-label="Mapa interativo do Porto"
+  ></div>
 
-    <aside class="sidebar">
+  <aside class="sidebar">
 
-      <h2>Explorar localização</h2>
+    <h2>Explorar localização</h2>
+
+    <form id="search-form" class="search-box">
+
+      <label for="address-input">
+        Pesquisar endereço
+      </label>
+
+      <input
+        id="address-input"
+        type="search"
+        placeholder="Ex.: Rua de Costa Cabral, Porto"
+        autocomplete="street-address"
+        required
+        maxlength="180"
+      >
+
+      <button
+        id="search-button"
+        class="search-button"
+        type="submit"
+      >
+        Procurar endereço
+      </button>
+
+      <p id="search-status" class="hint" role="status">
+        Introduza uma rua ou morada no Porto.
+      </p>
+
+      <div
+        id="search-results"
+        class="search-results"
+        aria-live="polite"
+      ></div>
+
+    </form>
+
+    <div class="map-options">
+
+      <h3>Visualização do mapa</h3>
+
+      <label class="map-choice">
+        <input
+          type="radio"
+          name="map-type"
+          value="ruas"
+          checked
+        >
+        Mapa de ruas
+      </label>
+
+      <label class="map-choice">
+        <input
+          type="radio"
+          name="map-type"
+          value="satelite"
+        >
+        Imagem aérea / satélite
+      </label>
+
+      <label class="map-choice">
+        <input
+          type="radio"
+          name="map-type"
+          value="terreno"
+        >
+        Mapa de terreno
+      </label>
+
+    </div>
+
+    <div class="info" aria-live="polite">
+
+      <h3>Informações da localização</h3>
 
       <p>
-        Clique num ponto do mapa para consultar
-        as suas características geográficas.
+        <span class="label">Endereço:</span><br>
+        <span id="address">
+          Selecione uma localização
+        </span>
       </p>
 
-      <div class="info" aria-live="polite">
+      <hr>
 
-        <p>
-          <span class="label">Latitude:</span>
-          <span id="latitude">Selecione um ponto</span>
-        </p>
-
-        <p>
-          <span class="label">Longitude:</span>
-          <span id="longitude">Selecione um ponto</span>
-        </p>
-
-        <hr>
-
-        <p>
-          <span class="label">Altitude:</span>
-          <span id="altitude">A carregar...</span>
-        </p>
-
-        <p>
-          <span class="label">Declividade:</span>
-          <span id="declividade">A carregar...</span>
-        </p>
-
-      </div>
-
-      <p id="status" class="status" role="status">
-        A preparar os dados geográficos...
+      <p>
+        <span class="label">Latitude:</span>
+        <span id="latitude">---</span>
       </p>
 
-      <p style="font-size:12px; color:#64748b;">
-        Informação preliminar baseada num Modelo
-        Digital de Terreno de 10 metros.
-        Não substitui levantamentos topográficos,
-        estudos geotécnicos ou avaliações de
-        viabilidade construtiva.
+      <p>
+        <span class="label">Longitude:</span>
+        <span id="longitude">---</span>
       </p>
 
-    </aside>
+      <hr>
 
-  </main>
+      <p>
+        <span class="label">Altitude:</span>
+        <span id="altitude">A carregar...</span>
+      </p>
 
-  <footer>
-    GeoBuild Porto | Projeto desenvolvido por Tiago Cardoso
-    <br>
-    Dados cartográficos © OpenStreetMap contributors
-  </footer>
+      <p>
+        <span class="label">Declividade:</span>
+        <span id="declividade">A carregar...</span>
+      </p>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script>
+      <hr>
 
-  <script>
-    "use strict";
+      <h3>Informação urbanística</h3>
 
-    // =====================================================
-    // GEOBUILD PORTO - VERSÃO 0.1.2
-    // ALTITUDE + DECLIVIDADE
-    // =====================================================
+      <p>
+        <span class="label">Qualificação do solo:</span><br>
+        <span id="soil-class">
+          Integração com o PDM em preparação
+        </span>
+      </p>
 
-    // 1. SISTEMA DE COORDENADAS
+      <p>
+        <span class="label">Condicionantes:</span><br>
+        <span id="restrictions">
+          Informação ainda não integrada
+        </span>
+      </p>
 
-    proj4.defs(
+    </div>
+
+    <p id="data-status" class="status" role="status">
+      A preparar os dados geográficos...
+    </p>
+
+    <p class="source-note">
+      <strong>Fontes:</strong> OpenStreetMap, modelo digital
+      de terreno processado para o projeto e serviços
+      cartográficos externos.
+      <br><br>
+      As informações apresentadas são preliminares.
+      Não substituem cadastro predial, levantamento
+      topográfico, estudo geotécnico ou informação
+      urbanística oficial.
+    </p>
+
+  </aside>
+
+</main>
+
+<footer>
+  Info Building Porto | Desenvolvido por Tiago Cardoso
+  <br>
+  Dados © OpenStreetMap contributors.
+  Imagens e cartografia conforme atribuições dos fornecedores.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script>
+
+<script>
+"use strict";
+
+// =====================================================
+// INFO BUILDING PORTO - VERSÃO 0.1.3
+// PESQUISA + MAPAS-BASE + ALTITUDE + DECLIVIDADE
+// =====================================================
+
+// -----------------------------------------------------
+// 1. SISTEMA DE COORDENADAS
+// -----------------------------------------------------
+
+proj4.defs(
+  "EPSG:3763",
+  "+proj=tmerc " +
+  "+lat_0=39.66825833333333 " +
+  "+lon_0=-8.133108333333334 " +
+  "+k=1 " +
+  "+x_0=0 " +
+  "+y_0=0 " +
+  "+ellps=GRS80 " +
+  "+units=m " +
+  "+no_defs"
+);
+
+// -----------------------------------------------------
+// 2. CRIAR MAPA
+// -----------------------------------------------------
+
+const map = L.map("map", {
+  zoomControl: true
+}).setView(
+  [41.1579, -8.6291],
+  12
+);
+
+// -----------------------------------------------------
+// 3. MAPAS-BASE
+// -----------------------------------------------------
+
+const mapasBase = {
+
+  ruas: L.tileLayer(
+    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+      maxZoom: 19,
+      attribution:
+        '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+    }
+  ),
+
+  satelite: L.tileLayer(
+    "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+    {
+      maxZoom: 19,
+      attribution:
+        'Imagery &copy; Esri and its imagery providers'
+    }
+  ),
+
+  terreno: L.tileLayer(
+    "https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png",
+    {
+      subdomains: "abc",
+      maxZoom: 17,
+      attribution:
+        'Map data &copy; OpenStreetMap contributors | ' +
+        'Map style &copy; OpenTopoMap (CC-BY-SA)'
+    }
+  )
+
+};
+
+let mapaAtual = mapasBase.ruas;
+
+mapaAtual.addTo(map);
+
+// -----------------------------------------------------
+// 4. ELEMENTOS DA INTERFACE
+// -----------------------------------------------------
+
+const campos = {
+  endereco: document.getElementById("address"),
+  latitude: document.getElementById("latitude"),
+  longitude: document.getElementById("longitude"),
+  altitude: document.getElementById("altitude"),
+  declividade: document.getElementById("declividade"),
+  estado: document.getElementById("data-status"),
+  pesquisa: document.getElementById("search-status"),
+  resultados: document.getElementById("search-results"),
+  entrada: document.getElementById("address-input"),
+  botao: document.getElementById("search-button")
+};
+
+let marcador = null;
+let ultimoPonto = null;
+let pesquisaEmCurso = false;
+let ultimaPesquisa = 0;
+
+const camadas = {
+  altitude: {
+    ficheiro: "./altitude_porto.json.gz",
+    dados: null,
+    estado: "carregando",
+    unidade: "m"
+  },
+
+  declividade: {
+    ficheiro: "./declividade_porto.json.gz",
+    dados: null,
+    estado: "carregando",
+    unidade: "°"
+  }
+};
+
+// -----------------------------------------------------
+// 5. ALTERNAR MAPAS
+// -----------------------------------------------------
+
+document.querySelectorAll(
+  'input[name="map-type"]'
+).forEach(function(opcao) {
+
+  opcao.addEventListener("change", function() {
+
+    if (!opcao.checked) {
+      return;
+    }
+
+    const novoMapa = mapasBase[opcao.value];
+
+    if (!novoMapa) {
+      return;
+    }
+
+    map.removeLayer(mapaAtual);
+
+    mapaAtual = novoMapa;
+
+    mapaAtual.addTo(map);
+
+  });
+
+});
+
+// -----------------------------------------------------
+// 6. VALIDAR DADOS GEOGRÁFICOS
+// -----------------------------------------------------
+
+function validarGrelha(dados, variavel) {
+
+  if (
+    !dados ||
+    dados.crs !== "EPSG:3763" ||
+    dados.variavel !== variavel ||
+    !Number.isInteger(dados.largura) ||
+    !Number.isInteger(dados.altura) ||
+    dados.largura <= 0 ||
+    dados.altura <= 0 ||
+    !Number.isFinite(dados.origem_x) ||
+    !Number.isFinite(dados.origem_y) ||
+    !Number.isFinite(dados.pixel_x) ||
+    !Number.isFinite(dados.pixel_y) ||
+    dados.pixel_x === 0 ||
+    dados.pixel_y === 0 ||
+    !Array.isArray(dados.dados) ||
+    dados.dados.length !== dados.altura ||
+    !dados.dados.every(
+      linha =>
+        Array.isArray(linha) &&
+        linha.length === dados.largura
+    )
+  ) {
+    throw new Error(
+      "Estrutura inválida para " + variavel
+    );
+  }
+
+}
+
+// -----------------------------------------------------
+// 7. CARREGAR ALTITUDE E DECLIVIDADE
+// -----------------------------------------------------
+
+async function carregarCamada(nome) {
+
+  const camada = camadas[nome];
+
+  try {
+
+    if (typeof DecompressionStream === "undefined") {
+      throw new Error(
+        "Navegador sem suporte para GZIP."
+      );
+    }
+
+    const resposta = await fetch(camada.ficheiro);
+
+    if (!resposta.ok || !resposta.body) {
+      throw new Error(
+        "Não foi possível carregar " + camada.ficheiro
+      );
+    }
+
+    const fluxo = resposta.body.pipeThrough(
+      new DecompressionStream("gzip")
+    );
+
+    const texto = await new Response(fluxo).text();
+
+    const dados = JSON.parse(texto);
+
+    validarGrelha(dados, nome);
+
+    camada.dados = dados;
+    camada.estado = "pronto";
+
+  } catch (erro) {
+
+    camada.estado = "erro";
+
+    console.error(
+      "Erro ao carregar " + nome,
+      erro
+    );
+
+  }
+
+  atualizarEstado();
+
+  if (ultimoPonto) {
+    atualizarConsultas(
+      ultimoPonto.lat,
+      ultimoPonto.lng
+    );
+  } else {
+    atualizarCampo(nome, null);
+  }
+
+}
+
+// -----------------------------------------------------
+// 8. CONSULTAR GRELHA
+// -----------------------------------------------------
+
+function consultarGrelha(dados, x, y) {
+
+  const coluna = Math.floor(
+    (x - dados.origem_x) / dados.pixel_x
+  );
+
+  const linha = Math.floor(
+    (y - dados.origem_y) / dados.pixel_y
+  );
+
+  if (
+    linha < 0 ||
+    coluna < 0 ||
+    linha >= dados.altura ||
+    coluna >= dados.largura
+  ) {
+    return null;
+  }
+
+  const valor = dados.dados[linha][coluna];
+
+  if (
+    typeof valor !== "number" ||
+    !Number.isFinite(valor)
+  ) {
+    return null;
+  }
+
+  return valor;
+
+}
+
+// -----------------------------------------------------
+// 9. ATUALIZAR INDICADORES
+// -----------------------------------------------------
+
+function atualizarCampo(nome, coordenadas) {
+
+  const camada = camadas[nome];
+  const campo = campos[nome];
+
+  if (camada.estado === "erro") {
+    campo.textContent = "Dados indisponíveis";
+    return;
+  }
+
+  if (camada.estado === "carregando") {
+    campo.textContent = "A carregar...";
+    return;
+  }
+
+  if (!coordenadas) {
+    campo.textContent = "Selecione uma localização";
+    return;
+  }
+
+  const valor = consultarGrelha(
+    camada.dados,
+    coordenadas[0],
+    coordenadas[1]
+  );
+
+  campo.textContent = valor === null
+    ? "Sem dados nesta localização"
+    : valor.toFixed(1) + " " + camada.unidade;
+
+}
+
+function atualizarConsultas(latitude, longitude) {
+
+  try {
+
+    const coordenadas = proj4(
+      "EPSG:4326",
       "EPSG:3763",
-      "+proj=tmerc " +
-      "+lat_0=39.66825833333333 " +
-      "+lon_0=-8.133108333333334 " +
-      "+k=1 " +
-      "+x_0=0 " +
-      "+y_0=0 " +
-      "+ellps=GRS80 " +
-      "+units=m " +
-      "+no_defs"
+      [longitude, latitude]
     );
 
-    // 2. MAPA
+    atualizarCampo("altitude", coordenadas);
+    atualizarCampo("declividade", coordenadas);
 
-    const map = L.map("map").setView(
-      [41.1579, -8.6291],
-      12
+  } catch (erro) {
+
+    console.error(
+      "Erro de transformação de coordenadas:",
+      erro
     );
 
-    L.tileLayer(
-      "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-      {
-        maxZoom: 19,
-        attribution: "&copy; OpenStreetMap contributors"
-      }
-    ).addTo(map);
+    campos.altitude.textContent =
+      "Erro nas coordenadas";
 
-    // 3. ELEMENTOS DA INTERFACE
+    campos.declividade.textContent =
+      "Erro nas coordenadas";
 
-    const campos = {
-      latitude: document.getElementById("latitude"),
-      longitude: document.getElementById("longitude"),
-      altitude: document.getElementById("altitude"),
-      declividade: document.getElementById("declividade"),
-      status: document.getElementById("status")
-    };
+  }
 
-    let marcador = null;
-    let ultimoPonto = null;
+}
 
-    const camadas = {
-      altitude: {
-        ficheiro: "./altitude_porto.json.gz",
-        dados: null,
-        estado: "carregando",
-        unidade: "m"
-      },
-      declividade: {
-        ficheiro: "./declividade_porto.json.gz",
-        dados: null,
-        estado: "carregando",
-        unidade: "°"
-      }
-    };
+function atualizarEstado() {
 
-    // 4. VALIDAR DADOS
+  const prontas = Object.values(camadas).filter(
+    camada => camada.estado === "pronto"
+  ).length;
 
-    function validarGrelha(dados, variavel) {
-      if (
-        !dados ||
-        dados.crs !== "EPSG:3763" ||
-        dados.variavel !== variavel ||
-        !Number.isInteger(dados.largura) ||
-        !Number.isInteger(dados.altura) ||
-        dados.largura <= 0 ||
-        dados.altura <= 0 ||
-        !Number.isFinite(dados.origem_x) ||
-        !Number.isFinite(dados.origem_y) ||
-        !Number.isFinite(dados.pixel_x) ||
-        !Number.isFinite(dados.pixel_y) ||
-        dados.pixel_x === 0 ||
-        dados.pixel_y === 0 ||
-        !Array.isArray(dados.dados) ||
-        dados.dados.length !== dados.altura ||
-        !dados.dados.every(
-          linha =>
-            Array.isArray(linha) &&
-            linha.length === dados.largura
-        )
-      ) {
-        throw new Error(
-          "Estrutura inválida para " + variavel
-        );
-      }
-    }
+  const erros = Object.values(camadas).filter(
+    camada => camada.estado === "erro"
+  ).length;
 
-    // 5. CARREGAR FICHEIROS GZIP
+  if (erros > 0) {
+    campos.estado.textContent =
+      prontas + " de 2 camadas disponíveis.";
+  } else if (prontas === 2) {
+    campos.estado.textContent =
+      "Altitude e declividade disponíveis para consulta.";
+  } else {
+    campos.estado.textContent =
+      "A carregar dados: " + prontas + " de 2.";
+  }
 
-    async function carregarCamada(nome) {
-      const camada = camadas[nome];
+}
 
-      try {
-        if (typeof DecompressionStream === "undefined") {
-          throw new Error(
-            "Navegador sem suporte para GZIP."
-          );
-        }
+// -----------------------------------------------------
+// 10. SELECIONAR LOCALIZAÇÃO
+// -----------------------------------------------------
 
-        const resposta = await fetch(camada.ficheiro);
+function selecionarLocalizacao(lat, lng, endereco) {
 
-        if (!resposta.ok || !resposta.body) {
-          throw new Error(
-            "Não foi possível obter " + camada.ficheiro
-          );
-        }
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng)
+  ) {
+    return;
+  }
 
-        const fluxo = resposta.body.pipeThrough(
-          new DecompressionStream("gzip")
-        );
+  ultimoPonto = { lat, lng };
 
-        const texto = await new Response(fluxo).text();
+  campos.latitude.textContent = lat.toFixed(6);
+  campos.longitude.textContent = lng.toFixed(6);
 
-        const dados = JSON.parse(texto);
+  campos.endereco.textContent =
+    endereco || "Ponto selecionado no mapa";
 
-        validarGrelha(dados, nome);
+  if (marcador !== null) {
+    map.removeLayer(marcador);
+  }
 
-        camada.dados = dados;
-        camada.estado = "pronto";
+  marcador = L.marker([lat, lng]).addTo(map);
 
-        console.log(
-          "GeoBuild Porto: " + nome + " carregada."
-        );
+  marcador.bindPopup(
+    "Localização selecionada"
+  ).openPopup();
 
-      } catch (erro) {
-        camada.estado = "erro";
+  atualizarConsultas(lat, lng);
 
-        console.error(
-          "Erro ao carregar " + nome + ":",
-          erro
-        );
-      }
+}
 
-      atualizarEstado();
+// -----------------------------------------------------
+// 11. CLIQUE NO MAPA
+// -----------------------------------------------------
 
-      if (ultimoPonto !== null) {
-        atualizarConsultas(
-          ultimoPonto.lat,
-          ultimoPonto.lng
-        );
-      } else {
-        atualizarCampo(nome, null);
-      }
-    }
+map.on("click", function(evento) {
 
-    // 6. CONSULTAR UMA GRELHA
+  selecionarLocalizacao(
+    evento.latlng.lat,
+    evento.latlng.lng,
+    "Ponto selecionado no mapa"
+  );
 
-    function consultarGrelha(dados, x, y) {
-      const coluna = Math.floor(
-        (x - dados.origem_x) / dados.pixel_x
-      );
+});
 
-      const linha = Math.floor(
-        (y - dados.origem_y) / dados.pixel_y
-      );
+// -----------------------------------------------------
+// 12. PESQUISAR ENDEREÇOS
+// -----------------------------------------------------
 
-      if (
-        linha < 0 ||
-        coluna < 0 ||
-        linha >= dados.altura ||
-        coluna >= dados.largura
-      ) {
-        return null;
-      }
+document.getElementById(
+  "search-form"
+).addEventListener("submit", async function(evento) {
 
-      const valor = dados.dados[linha][coluna];
+  evento.preventDefault();
 
-      if (
-        typeof valor !== "number" ||
-        !Number.isFinite(valor)
-      ) {
-        return null;
-      }
+  if (pesquisaEmCurso) {
+    return;
+  }
 
-      return valor;
-    }
+  const termo = campos.entrada.value.trim();
 
-    // 7. ATUALIZAR CAMPOS
+  if (termo.length < 3) {
+    campos.pesquisa.textContent =
+      "Introduza pelo menos 3 caracteres.";
+    return;
+  }
 
-    function atualizarCampo(nome, coordenadas) {
-      const camada = camadas[nome];
-      const campo = campos[nome];
+  // Respeitar o limite de uma pesquisa por segundo.
 
-      if (camada.estado === "erro") {
-        campo.textContent = "Dados indisponíveis";
-        return;
-      }
+  const agora = Date.now();
 
-      if (camada.estado === "carregando") {
-        campo.textContent = "A carregar...";
-        return;
-      }
+  if (agora - ultimaPesquisa < 1100) {
+    campos.pesquisa.textContent =
+      "Aguarde um momento antes de pesquisar novamente.";
+    return;
+  }
 
-      if (coordenadas === null) {
-        campo.textContent = "Clique no mapa para consultar";
-        return;
-      }
+  ultimaPesquisa = agora;
+  pesquisaEmCurso = true;
 
-      const valor = consultarGrelha(
-        camada.dados,
-        coordenadas[0],
-        coordenadas[1]
-      );
+  campos.botao.disabled = true;
+  campos.botao.textContent = "A procurar...";
 
-      campo.textContent = valor === null
-        ? "Sem dados nesta localização"
-        : valor.toFixed(1) + " " + camada.unidade;
-    }
+  campos.pesquisa.textContent =
+    "A pesquisar endereços no Porto...";
 
-    // 8. CONSULTAR ALTITUDE E DECLIVIDADE
+  campos.resultados.replaceChildren();
 
-    function atualizarConsultas(latitude, longitude) {
-      let coordenadas;
+  try {
 
-      try {
-        coordenadas = proj4(
-          "EPSG:4326",
-          "EPSG:3763",
-          [longitude, latitude]
-        );
-      } catch (erro) {
-        console.error(
-          "Erro na transformação de coordenadas:",
-          erro
-        );
-
-        campos.altitude.textContent =
-          "Erro nas coordenadas";
-
-        campos.declividade.textContent =
-          "Erro nas coordenadas";
-
-        return;
-      }
-
-      atualizarCampo("altitude", coordenadas);
-      atualizarCampo("declividade", coordenadas);
-    }
-
-    // 9. ESTADO DOS DADOS
-
-    function atualizarEstado() {
-      const prontas = Object.values(camadas).filter(
-        camada => camada.estado === "pronto"
-      ).length;
-
-      const erros = Object.values(camadas).filter(
-        camada => camada.estado === "erro"
-      ).length;
-
-      if (erros > 0) {
-        campos.status.textContent =
-          prontas + " de 2 camadas disponíveis. " +
-          "Verifica os dados indisponíveis.";
-      } else if (prontas === 2) {
-        campos.status.textContent =
-          "Altitude e declividade disponíveis para consulta.";
-      } else {
-        campos.status.textContent =
-          "A carregar dados geográficos: " +
-          prontas + " de 2 camadas.";
-      }
-    }
-
-    // 10. CLIQUE NO MAPA
-
-    map.on("click", function(evento) {
-      const lat = evento.latlng.lat;
-      const lng = evento.latlng.lng;
-
-      ultimoPonto = { lat, lng };
-
-      campos.latitude.textContent = lat.toFixed(6);
-      campos.longitude.textContent = lng.toFixed(6);
-
-      if (marcador !== null) {
-        map.removeLayer(marcador);
-      }
-
-      marcador = L.marker([lat, lng]).addTo(map);
-
-      marcador.bindPopup(
-        "Localização selecionada"
-      ).openPopup();
-
-      atualizarConsultas(lat, lng);
+    const parametros = new URLSearchParams({
+      q: termo + ", Porto, Portugal",
+      format: "jsonv2",
+      addressdetails: "1",
+      limit: "5",
+      countrycodes: "pt",
+      viewbox: "-8.70,41.19,-8.55,41.13",
+      bounded: "1"
     });
 
-    // 11. INICIAR
+    const resposta = await fetch(
+      "https://nominatim.openstreetmap.org/search?" +
+      parametros.toString(),
+      {
+        headers: {
+          "Accept": "application/json"
+        }
+      }
+    );
 
-    atualizarEstado();
+    if (!resposta.ok) {
+      throw new Error(
+        "Serviço de pesquisa indisponível."
+      );
+    }
 
-    carregarCamada("altitude");
-    carregarCamada("declividade");
+    const resultados = await resposta.json();
 
-  </script>
+    if (!Array.isArray(resultados)) {
+      throw new Error(
+        "Resposta inesperada do serviço."
+      );
+    }
+
+    if (resultados.length === 0) {
+      campos.pesquisa.textContent =
+        "Nenhum endereço encontrado. Experimente incluir o nome da rua.";
+      return;
+    }
+
+    campos.pesquisa.textContent =
+      "Selecione uma das localizações encontradas:";
+
+    resultados.forEach(function(resultado) {
+
+      const lat = Number(resultado.lat);
+      const lng = Number(resultado.lon);
+
+      if (
+        !Number.isFinite(lat) ||
+        !Number.isFinite(lng)
+      ) {
+        return;
+      }
+
+      const botao = document.createElement("button");
+
+      botao.type = "button";
+      botao.className = "result-button";
+
+      botao.textContent = resultado.display_name;
+
+      botao.addEventListener("click", function() {
+
+        map.setView([lat, lng], 17);
+
+        selecionarLocalizacao(
+          lat,
+          lng,
+          resultado.display_name
+        );
+
+        campos.pesquisa.textContent =
+          "Localização selecionada.";
+
+        campos.resultados.replaceChildren();
+
+      });
+
+      campos.resultados.appendChild(botao);
+
+    });
+
+  } catch (erro) {
+
+    console.error(
+      "Erro na pesquisa:",
+      erro
+    );
+
+    campos.pesquisa.textContent =
+      "Não foi possível pesquisar. Tente novamente mais tarde.";
+
+  } finally {
+
+    pesquisaEmCurso = false;
+
+    campos.botao.disabled = false;
+    campos.botao.textContent = "Procurar endereço";
+
+  }
+
+});
+
+// -----------------------------------------------------
+// 13. INICIAR
+// -----------------------------------------------------
+
+atualizarEstado();
+
+carregarCamada("altitude");
+carregarCamada("declividade");
+
+</script>
 
 </body>
 </html>
