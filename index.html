@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="pt">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>GeoBuild Porto | Conheça o terreno antes de investir</title>
 
+  <!-- Leaflet -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
@@ -76,6 +78,12 @@
       font-weight: bold;
     }
 
+    .status {
+      font-size: 13px;
+      color: #526575;
+      margin-top: 16px;
+    }
+
     footer {
       padding: 15px;
       text-align: center;
@@ -102,120 +110,58 @@
 
 <body>
 
-<header>
-  <h1>GeoBuild Porto</h1>
-  <p>Conheça o terreno antes de investir.</p>
-</header>
+  <header>
+    <h1>GeoBuild Porto</h1>
+    <p>Conheça o terreno antes de investir.</p>
+  </header>
 
-<div class="container">
+  <main class="container">
 
-  <div id="map" aria-label="Mapa interativo do Porto"></div>
+    <div
+      id="map"
+      aria-label="Mapa interativo do Porto"
+    ></div>
 
-  <aside class="sidebar">
+    <aside class="sidebar">
 
-    <h2>Explorar localização</h2>
-
-    <p>
-      Clique num ponto do mapa para consultar
-      as suas informações geográficas.
-    </p>
-
-    <div class="info">
+      <h2>Explorar localização</h2>
 
       <p>
-        <span class="label">Latitude:</span>
-        <span id="latitude">Selecione um ponto</span>
+        Clique num ponto do mapa para consultar
+        as suas informações geográficas.
       </p>
 
-      <p>
-        <span class="label">Longitude:</span>
-        <span id="longitude">Selecione um ponto</span>
+      <div class="info" aria-live="polite">
+
+        <p>
+          <span class="label">Latitude:</span>
+          <span id="latitude">Selecione um ponto</span>
+        </p>
+
+        <p>
+          <span class="label">Longitude:</span>
+          <span id="longitude">Selecione um ponto</span>
+        </p>
+
+        <hr>
+
+        <p>
+          <span class="label">Altitude:</span>
+          <span id="altitude">A carregar dados...</span>
+        </p>
+
+        <p>
+          <span class="label">Declividade:</span>
+          <span id="declividade">
+            Dados ainda não integrados
+          </span>
+        </p>
+
+      </div>
+
+      <p id="status" class="status" role="status">
+        A preparar consulta altimétrica...
       </p>
 
-      <hr>
-
-      <p>
-        <span class="label">Altitude:</span>
-        <span id="altitude">Dados ainda não integrados</span>
-      </p>
-
-      <p>
-        <span class="label">Declividade:</span>
-        <span id="declividade">Dados ainda não integrados</span>
-      </p>
-
-    </div>
-
-    <p style="font-size:12px; color:#64748b;">
-      Informação geográfica preliminar.
-      Não substitui estudos técnicos ou
-      avaliações de viabilidade construtiva.
-    </p>
-
-  </aside>
-
-</div>
-
-<footer>
-  GeoBuild Porto | Projeto desenvolvido por Tiago Cardoso
-  <br>
-  Dados cartográficos © OpenStreetMap contributors
-</footer>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-
-<script>
-  // Criar o mapa centrado no Porto
-  const map = L.map("map").setView(
-    [41.1579, -8.6291],
-    12
-  );
-
-  // Adicionar mapa-base OpenStreetMap
-  L.tileLayer(
-    "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-    {
-      maxZoom: 19,
-      attribution: '&copy; OpenStreetMap contributors'
-    }
-  ).addTo(map);
-
-  let marker = null;
-
-  // Selecionar uma localização
-  map.on("click", function(event) {
-
-    const lat = event.latlng.lat;
-    const lng = event.latlng.lng;
-
-    // Atualizar coordenadas
-    document.getElementById("latitude").textContent =
-      lat.toFixed(6);
-
-    document.getElementById("longitude").textContent =
-      lng.toFixed(6);
-
-    // Remover marcador anterior
-    if (marker !== null) {
-      map.removeLayer(marker);
-    }
-
-    // Adicionar marcador
-    marker = L.marker([lat, lng]).addTo(map);
-
-    marker.bindPopup(
-      "Localização selecionada"
-    ).openPopup();
-
-    // Preparação para integração dos rasters
-    document.getElementById("altitude").textContent =
-      "Dados ainda não integrados";
-
-    document.getElementById("declividade").textContent =
-      "Dados ainda não integrados";
-
-  });
-</script>
-
-</body>
-</html>
+      <p style="font-size:12px; color:#64748b;">
+        Altitude estimada a partir 
