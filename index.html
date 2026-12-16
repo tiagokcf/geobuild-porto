@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#0B1F3F">
-<meta name="description" content="Info Building Porto: informação territorial, altitude, declividade e cartografia urbanística num mapa interativo.">
-
+<meta name="description" content="Info Building Porto: informação territorial, serviços próximos e cartografia urbanística num mapa interativo.">
 <title>Info Building Porto | Conheça o terreno antes de investir</title>
 
 <link rel="icon" href="./logotipo.png" type="image/png">
@@ -50,8 +49,6 @@ button { cursor:pointer; }
   outline-offset:2px;
 }
 
-/* ESTRUTURA PRINCIPAL */
-
 .app-shell {
   display:flex;
   width:100%;
@@ -59,12 +56,9 @@ button { cursor:pointer; }
   min-height:0;
 }
 
-/* PAINEL ESQUERDO */
-
 .left-panel {
   width:360px;
   min-width:320px;
-  max-width:420px;
   flex-shrink:0;
   display:flex;
   flex-direction:column;
@@ -73,12 +67,10 @@ button { cursor:pointer; }
   min-height:0;
 }
 
-/* IDENTIDADE VISUAL */
-
 .brand-header {
   background:var(--marinho);
   color:white;
-  padding:17px 18px;
+  padding:15px 17px;
   border-bottom:3px solid var(--azulejo);
   flex-shrink:0;
 }
@@ -86,12 +78,12 @@ button { cursor:pointer; }
 .brand {
   display:flex;
   align-items:center;
-  gap:14px;
+  gap:13px;
 }
 
 .brand-logo {
-  width:96px;
-  height:96px;
+  width:94px;
+  height:94px;
   object-fit:contain;
   flex-shrink:0;
   background:transparent;
@@ -99,9 +91,7 @@ button { cursor:pointer; }
   padding:0;
 }
 
-.brand-text {
-  min-width:0;
-}
+.brand-text { min-width:0; }
 
 .brand h1 {
   font-family:"Montserrat",sans-serif;
@@ -127,8 +117,6 @@ button { cursor:pointer; }
   line-height:1.5;
 }
 
-/* ROLAGEM INDEPENDENTE */
-
 .sidebar {
   flex:1;
   min-height:0;
@@ -138,16 +126,12 @@ button { cursor:pointer; }
   padding:15px;
 }
 
-.sidebar::-webkit-scrollbar {
-  width:8px;
-}
+.sidebar::-webkit-scrollbar { width:8px; }
 
 .sidebar::-webkit-scrollbar-thumb {
   background:#A8B8CF;
   border-radius:8px;
 }
-
-/* MAPA DIREITO */
 
 .map-area {
   flex:1;
@@ -161,8 +145,6 @@ button { cursor:pointer; }
   height:100%;
   background:#E4EAF2;
 }
-
-/* CARTÕES */
 
 .card {
   background:var(--branco);
@@ -204,11 +186,7 @@ h3 {
   line-height:1.6;
 }
 
-/* PESQUISA */
-
-.search-card {
-  border-top:4px solid var(--azulejo);
-}
+.search-card { border-top:4px solid var(--azulejo); }
 
 .search-card label {
   display:block;
@@ -238,9 +216,7 @@ input[type="search"] {
   font-weight:600;
 }
 
-.primary-button:hover {
-  background:#0B3074;
-}
+.primary-button:hover { background:#0B3074; }
 
 .primary-button:disabled {
   opacity:.55;
@@ -259,8 +235,6 @@ input[type="search"] {
   color:var(--texto);
   font-size:11px;
 }
-
-/* OPÇÕES */
 
 .choice {
   display:flex;
@@ -281,11 +255,7 @@ input[type="search"] {
 .map-card { border-left:3px solid var(--rio); }
 .layers-card { border-left:3px solid var(--azulejo); }
 
-/* RELATÓRIO */
-
-#report-card {
-  border-top:4px solid var(--rio);
-}
+#report-card { border-top:4px solid var(--rio); }
 
 .report-heading {
   display:flex;
@@ -382,11 +352,59 @@ input[type="search"] {
   border-left-color:var(--secundario);
 }
 
-.ads-card {
-  border-left:3px solid var(--terracota);
+/* SERVIÇOS PRÓXIMOS */
+
+.nearby-card {
+  border-left:4px solid var(--terracota);
 }
 
-/* RODAPÉ COMPACTO */
+.nearby-item {
+  padding:10px 0;
+  border-bottom:1px solid var(--borda);
+}
+
+.nearby-item:last-child {
+  border-bottom:0;
+}
+
+.nearby-category {
+  display:block;
+  font-size:11px;
+  font-weight:700;
+  color:var(--marinho);
+  margin-bottom:4px;
+}
+
+.nearby-name {
+  display:block;
+  font-size:11px;
+  color:var(--texto);
+  line-height:1.5;
+}
+
+.nearby-distance {
+  display:block;
+  color:var(--terracota);
+  font-size:11px;
+  font-weight:700;
+  margin-top:4px;
+}
+
+.nearby-link {
+  display:inline-block;
+  font-size:10px;
+  margin-top:5px;
+  color:var(--azulejo);
+  text-decoration:underline;
+}
+
+.nearby-note {
+  font-size:10px;
+  color:var(--secundario);
+  line-height:1.6;
+}
+
+.ads-card { border-left:3px solid var(--terracota); }
 
 .panel-footer {
   flex-shrink:0;
@@ -399,22 +417,6 @@ input[type="search"] {
   overflow:hidden;
   text-overflow:ellipsis;
 }
-
-/* MARCADOR */
-
-.custom-marker {
-  background:transparent;
-  border:0;
-}
-
-.marker-symbol {
-  width:42px;
-  height:42px;
-  object-fit:contain;
-  filter:drop-shadow(0 3px 5px rgba(0,0,0,.3));
-}
-
-/* TELEMÓVEIS */
 
 @media(max-width:768px) {
   html,body {
@@ -435,18 +437,14 @@ input[type="search"] {
     border-right:0;
   }
 
-  .brand-header {
-    padding:12px 15px;
-  }
+  .brand-header { padding:12px 15px; }
 
   .brand-logo {
     width:70px;
     height:70px;
   }
 
-  .brand h1 {
-    font-size:19px;
-  }
+  .brand h1 { font-size:19px; }
 
   .sidebar {
     max-height:45dvh;
@@ -460,12 +458,8 @@ input[type="search"] {
     flex:none;
   }
 
-  .panel-footer {
-    white-space:normal;
-  }
+  .panel-footer { white-space:normal; }
 }
-
-/* IMPRESSÃO */
 
 @media print {
   @page { margin:16mm; }
@@ -511,8 +505,13 @@ input[type="search"] {
     break-inside:avoid;
   }
 
-  .summary-item {
+  .summary-item,
+  .nearby-item {
     break-inside:avoid;
+  }
+
+  .nearby-card {
+    border-left:4px solid var(--terracota);
   }
 }
 </style>
@@ -522,23 +521,17 @@ input[type="search"] {
 
 <div class="app-shell">
 
-  <!-- PAINEL ESQUERDO -->
-
   <div class="left-panel">
 
     <header class="brand-header">
-
       <div class="brand">
 
-        <picture>
-          <source srcset="./Logotipo.svg" type="image/svg+xml">
-          <img
-            src="./logotipo.png"
-            alt="Logótipo Info Building Porto"
-            class="brand-logo"
-            onerror="this.onerror=null;this.src='./logotipo.png';"
-          >
-        </picture>
+        <img
+          src="./Logotipo.svg"
+          alt="Logótipo Info Building Porto"
+          class="brand-logo"
+          onerror="this.onerror=null;this.src='./logotipo.png';"
+        >
 
         <div class="brand-text">
           <h1>Info Building <span>PORTO</span></h1>
@@ -546,10 +539,11 @@ input[type="search"] {
         </div>
 
       </div>
-
     </header>
 
     <aside class="sidebar">
+
+      <!-- PESQUISA -->
 
       <section class="card search-card">
         <h2>Pesquisar localização</h2>
@@ -581,6 +575,8 @@ input[type="search"] {
         <div id="search-results" aria-live="polite"></div>
       </section>
 
+      <!-- MAPAS -->
+
       <section class="card map-card">
         <h3>Visualização do mapa</h3>
 
@@ -599,6 +595,8 @@ input[type="search"] {
           Mapa de terreno
         </label>
       </section>
+
+      <!-- PDM -->
 
       <section class="card layers-card">
         <h3>Camadas oficiais do Porto</h3>
@@ -632,6 +630,8 @@ input[type="search"] {
           Camadas opcionais desativadas.
         </p>
       </section>
+
+      <!-- RELATÓRIO -->
 
       <section class="card" id="report-card">
 
@@ -676,7 +676,6 @@ input[type="search"] {
         <h3>2. Características físicas</h3>
 
         <div class="indicator-grid">
-
           <div class="indicator">
             <span class="indicator-label">ALTITUDE ESTIMADA</span>
             <span class="indicator-value" id="altitude">A carregar...</span>
@@ -686,7 +685,6 @@ input[type="search"] {
             <span class="indicator-label">DECLIVE ESTIMADO</span>
             <span class="indicator-value" id="declividade">A carregar...</span>
           </div>
-
         </div>
 
         <div class="info-row">
@@ -755,19 +753,36 @@ input[type="search"] {
           <span id="acoustic">Aguardando consulta</span>
         </div>
 
-        <h3>6. Síntese preliminar</h3>
+        <!-- NOVA SECÇÃO -->
+
+        <h3>6. Serviços e equipamentos próximos</h3>
+
+        <p class="nearby-note">
+          Equipamentos identificados no OpenStreetMap até 2 km
+          da localização selecionada. Distâncias em linha reta.
+        </p>
+
+        <div id="nearby-results" aria-live="polite">
+          <p class="small">
+            Selecione uma localização para consultar os serviços próximos.
+          </p>
+        </div>
+
+        <p id="nearby-status" class="nearby-note" role="status"></p>
+
+        <h3>7. Síntese preliminar</h3>
 
         <div id="summary">
           <p>Selecione uma localização para gerar a síntese.</p>
         </div>
 
-        <h3>7. Fontes e limitações</h3>
+        <h3>8. Fontes e limitações</h3>
 
         <p class="small">
           <strong>Altitude e declividade:</strong>
           Modelo Digital de Terreno processado para o Info Building Porto,
-          com resolução de 10 metros. Os valores representam células
-          raster e não medições topográficas no terreno.
+          com resolução de 10 metros. Os valores representam células raster,
+          não medições topográficas no terreno.
         </p>
 
         <p class="small">
@@ -780,6 +795,14 @@ input[type="search"] {
           <strong>Morada:</strong>
           OpenStreetMap/Nominatim. A localização e o número de porta
           podem ser aproximados ou estar indisponíveis.
+        </p>
+
+        <p class="small">
+          <strong>Serviços próximos:</strong>
+          OpenStreetMap/Overpass API.
+          As distâncias são calculadas em linha reta a partir do ponto
+          selecionado. A ausência de resultados não comprova
+          inexistência de equipamentos.
         </p>
 
         <p class="small">
@@ -819,8 +842,6 @@ input[type="search"] {
 
   </div>
 
-  <!-- MAPA À DIREITA -->
-
   <main class="map-area">
     <div id="map" aria-label="Mapa interativo do Porto"></div>
   </main>
@@ -833,7 +854,9 @@ input[type="search"] {
 <script>
 "use strict";
 
-// SISTEMA DE COORDENADAS
+// =====================================================
+// CONFIGURAÇÃO GEOGRÁFICA
+// =====================================================
 
 const WMS_URL =
   "https://geopdm.cm-porto.pt/geoserver/PDM_2021mai_RDP/ows";
@@ -846,14 +869,14 @@ proj4.defs(
   "+units=m +no_defs"
 );
 
+// =====================================================
 // MAPA
+// =====================================================
 
 const map = L.map("map", {
   maxZoom:20,
   zoomControl:true
 }).setView([41.1579,-8.6291],12);
-
-// MAPAS-BASE
 
 const bases = {
   ruas:L.tileLayer(
@@ -900,7 +923,9 @@ document.querySelectorAll('input[name="map-type"]').forEach(opcao => {
   });
 });
 
-// CAMADAS WMS
+// =====================================================
+// CAMADAS MUNICIPAIS
+// =====================================================
 
 const wmsConfig = {
   solo:"PDM_1A_PO_CQS",
@@ -946,7 +971,9 @@ document.querySelectorAll(".pdm-layer").forEach(opcao => {
   });
 });
 
-// MARCADOR PERSONALIZADO
+// =====================================================
+// MARCADOR
+// =====================================================
 
 const marcadorInfoBuilding = L.icon({
   iconUrl:"./Logotipo.svg",
@@ -955,7 +982,9 @@ const marcadorInfoBuilding = L.icon({
   popupAnchor:[0,-38]
 });
 
-// CAMPOS
+// =====================================================
+// INTERFACE
+// =====================================================
 
 const campos = {
   endereco:document.getElementById("address"),
@@ -972,7 +1001,9 @@ const campos = {
   resultados:document.getElementById("search-results"),
   entrada:document.getElementById("address-input"),
   botao:document.getElementById("search-button"),
-  resumo:document.getElementById("summary")
+  resumo:document.getElementById("summary"),
+  proximos:document.getElementById("nearby-results"),
+  proximosEstado:document.getElementById("nearby-status")
 };
 
 const camposPDM = {
@@ -994,6 +1025,10 @@ let consultaAtual = 0;
 let pesquisaEmCurso = false;
 let ultimaPesquisa = 0;
 let ultimaGeocodificacao = 0;
+
+// =====================================================
+// DADOS RASTER
+// =====================================================
 
 const camadas = {
   altitude:{
@@ -1204,7 +1239,9 @@ function atualizarEstado() {
     : prontas + " de 2 conjuntos de dados disponíveis.";
 }
 
+// =====================================================
 // GEOCODIFICAÇÃO INVERSA
+// =====================================================
 
 async function obterMorada(lat,lng,identificador) {
   campos.endereco.textContent = "A identificar morada aproximada...";
@@ -1257,7 +1294,9 @@ async function obterMorada(lat,lng,identificador) {
   atualizarResumo();
 }
 
+// =====================================================
 // CONSULTAS WMS
+// =====================================================
 
 const consultasPDM = [
   {nome:"funcional",camada:"RDP_QSFUNCIONAL_PL"},
@@ -1364,7 +1403,248 @@ async function consultarTodasCamadas(lat,lng,identificador) {
   atualizarResumo();
 }
 
+// =====================================================
+// SERVIÇOS E EQUIPAMENTOS PRÓXIMOS
+// =====================================================
+
+const OVERPASS_URL = "https://overpass.kumi.systems/api/interpreter";
+
+const categoriasProximidade = [
+  {id:"metro",nome:"Metro",filtro:'["railway"="station"]["station"="subway"]'},
+  {id:"hospital",nome:"Hospital",filtro:'["amenity"="hospital"]'},
+  {id:"saude",nome:"Centro de saúde / clínica",filtro:'["amenity"~"clinic|doctors"]'},
+  {id:"farmacia",nome:"Farmácia",filtro:'["amenity"="pharmacy"]'},
+  {id:"escola",nome:"Escola",filtro:'["amenity"="school"]'},
+  {id:"supermercado",nome:"Supermercado",filtro:'["shop"="supermarket"]'},
+  {id:"parque",nome:"Parque ou jardim",filtro:'["leisure"="park"]'}
+];
+
+function distanciaMetros(lat1,lon1,lat2,lon2) {
+  const R = 6371000;
+  const rad = Math.PI/180;
+
+  const dLat = (lat2-lat1)*rad;
+  const dLon = (lon2-lon1)*rad;
+
+  const a =
+    Math.sin(dLat/2)**2 +
+    Math.cos(lat1*rad)*Math.cos(lat2*rad)*
+    Math.sin(dLon/2)**2;
+
+  return 2*R*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+}
+
+function formatarDistancia(metros) {
+  if (metros < 1000) {
+    return Math.round(metros) + " m";
+  }
+  return (metros/1000).toFixed(2).replace(".",",") + " km";
+}
+
+function coordenadasElemento(elemento) {
+  if (
+    Number.isFinite(elemento.lat) &&
+    Number.isFinite(elemento.lon)
+  ) {
+    return {lat:elemento.lat,lon:elemento.lon};
+  }
+
+  if (
+    elemento.center &&
+    Number.isFinite(elemento.center.lat) &&
+    Number.isFinite(elemento.center.lon)
+  ) {
+    return {
+      lat:elemento.center.lat,
+      lon:elemento.center.lon
+    };
+  }
+
+  return null;
+}
+
+function correspondeCategoria(elemento,categoria) {
+  const tags = elemento.tags || {};
+
+  switch(categoria.id) {
+    case "metro":
+      return (
+        tags.railway === "station" &&
+        (tags.station === "subway" || tags.subway === "yes")
+      );
+
+    case "hospital":
+      return tags.amenity === "hospital";
+
+    case "saude":
+      return ["clinic","doctors"].includes(tags.amenity);
+
+    case "farmacia":
+      return tags.amenity === "pharmacy";
+
+    case "escola":
+      return tags.amenity === "school";
+
+    case "supermercado":
+      return tags.shop === "supermarket";
+
+    case "parque":
+      return tags.leisure === "park";
+
+    default:
+      return false;
+  }
+}
+
+function criarItemProximidade(categoria,resultado) {
+  const item = document.createElement("div");
+  item.className = "nearby-item";
+
+  const titulo = document.createElement("span");
+  titulo.className = "nearby-category";
+  titulo.textContent = categoria.nome;
+
+  const nome = document.createElement("span");
+  nome.className = "nearby-name";
+
+  const distancia = document.createElement("span");
+  distancia.className = "nearby-distance";
+
+  item.appendChild(titulo);
+  item.appendChild(nome);
+  item.appendChild(distancia);
+
+  if (!resultado) {
+    nome.textContent = "Não identificado até 2 km";
+    distancia.textContent = "";
+    return item;
+  }
+
+  nome.textContent = resultado.nome;
+  distancia.textContent =
+    "Distância aproximada: " + formatarDistancia(resultado.distancia);
+
+  const link = document.createElement("a");
+  link.className = "nearby-link";
+  link.href =
+    "https://www.openstreetmap.org/" +
+    resultado.tipo + "/" + resultado.id;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link.textContent = "Ver no OpenStreetMap ↗";
+
+  item.appendChild(link);
+
+  return item;
+}
+
+async function consultarProximidade(lat,lng,identificador) {
+  campos.proximos.replaceChildren();
+
+  const carregando = document.createElement("p");
+  carregando.className = "small";
+  carregando.textContent = "A consultar serviços próximos...";
+  campos.proximos.appendChild(carregando);
+
+  campos.proximosEstado.textContent =
+    "Pesquisa num raio de 2 km.";
+
+  const filtros = [
+    'nwraround:2000,'+lat+','+lng+';',
+    'nwraround:2000,'+lat+','+lng+';',
+    'nwraround:2000,'+lat+','+lng+';',
+    'nwraround:2000,'+lat+','+lng+';',
+    'nwraround:2000,'+lat+','+lng+';'
+  ];
+
+  const consulta =
+    "[out:json][timeout:20];(" +
+    filtros.join("") +
+    ");out center;";
+
+  try {
+    const resposta = await fetch(OVERPASS_URL,{
+      method:"POST",
+      headers:{
+        "Content-Type":"application/x-www-form-urlencoded;charset=UTF-8"
+      },
+      body:new URLSearchParams({data:consulta})
+    });
+
+    if (!resposta.ok) {
+      throw new Error("Overpass indisponível.");
+    }
+
+    const dados = await resposta.json();
+
+    if (identificador !== consultaAtual) return;
+
+    const elementos = Array.isArray(dados.elements)
+      ? dados.elements
+      : [];
+
+    campos.proximos.replaceChildren();
+
+    categoriasProximidade.forEach(categoria => {
+      let maisProximo = null;
+
+      elementos.forEach(elemento => {
+        if (!correspondeCategoria(elemento,categoria)) return;
+
+        const coordenadas = coordenadasElemento(elemento);
+        if (!coordenadas) return;
+
+        const distancia = distanciaMetros(
+          lat,lng,coordenadas.lat,coordenadas.lon
+        );
+
+        if (
+          !maisProximo ||
+          distancia < maisProximo.distancia
+        ) {
+          maisProximo = {
+            id:elemento.id,
+            tipo:elemento.type,
+            nome:(elemento.tags && elemento.tags.name) ||
+              "Equipamento sem nome disponível",
+            distancia
+          };
+        }
+      });
+
+      campos.proximos.appendChild(
+        criarItemProximidade(categoria,maisProximo)
+      );
+    });
+
+    campos.proximosEstado.textContent =
+      "Fonte: OpenStreetMap. Distâncias em linha reta. " +
+      "Consulta realizada em " +
+      new Date().toLocaleString("pt-PT") + ".";
+
+  } catch(erro) {
+    if (identificador !== consultaAtual) return;
+
+    console.error("Consulta de proximidade:",erro);
+
+    campos.proximos.replaceChildren();
+
+    const mensagem = document.createElement("p");
+    mensagem.className = "small";
+    mensagem.textContent =
+      "Não foi possível consultar os serviços próximos. " +
+      "Tente selecionar novamente a localização.";
+
+    campos.proximos.appendChild(mensagem);
+
+    campos.proximosEstado.textContent =
+      "Serviço de dados temporariamente indisponível.";
+  }
+}
+
+// =====================================================
 // SÍNTESE
+// =====================================================
 
 function atualizarResumo() {
   if (!ultimoPonto) return;
@@ -1397,7 +1677,10 @@ function atualizarResumo() {
     !categoria.includes("identificada") &&
     !categoria.startsWith("A ")
   ) {
-    adicionar("Enquadramento urbanístico: " + categoria + ". " + subcategoria);
+    adicionar(
+      "Enquadramento urbanístico: " +
+      categoria + ". " + subcategoria
+    );
   }
 
   const verificacoes = [
@@ -1431,7 +1714,9 @@ function atualizarResumo() {
   );
 }
 
+// =====================================================
 // SELEÇÃO DE LOCALIZAÇÃO
+// =====================================================
 
 function selecionarLocalizacao(lat,lng,endereco) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
@@ -1455,8 +1740,11 @@ function selecionarLocalizacao(lat,lng,endereco) {
 
   atualizarRasters(lat,lng);
   consultarTodasCamadas(lat,lng,identificador);
+  consultarProximidade(lat,lng,identificador);
 
-  if (!endereco) obterMorada(lat,lng,identificador);
+  if (!endereco) {
+    obterMorada(lat,lng,identificador);
+  }
 }
 
 map.on("click",evento => {
@@ -1467,7 +1755,9 @@ map.on("click",evento => {
   );
 });
 
+// =====================================================
 // PESQUISA POR MORADA
+// =====================================================
 
 document.getElementById("search-form")
 .addEventListener("submit",async evento => {
@@ -1478,7 +1768,8 @@ document.getElementById("search-form")
   const termo = campos.entrada.value.trim();
 
   if (termo.length < 3) {
-    campos.pesquisa.textContent = "Introduza pelo menos 3 caracteres.";
+    campos.pesquisa.textContent =
+      "Introduza pelo menos 3 caracteres.";
     return;
   }
 
@@ -1514,12 +1805,15 @@ document.getElementById("search-form")
       {headers:{"Accept":"application/json"}}
     );
 
-    if (!resposta.ok) throw new Error("Pesquisa indisponível.");
+    if (!resposta.ok) {
+      throw new Error("Pesquisa indisponível.");
+    }
 
     const resultados = await resposta.json();
 
     if (!Array.isArray(resultados) || resultados.length === 0) {
-      campos.pesquisa.textContent = "Nenhuma morada encontrada.";
+      campos.pesquisa.textContent =
+        "Nenhuma morada encontrada.";
       return;
     }
 
@@ -1540,7 +1834,8 @@ document.getElementById("search-form")
         map.setView([lat,lng],18);
         selecionarLocalizacao(lat,lng,resultado.display_name);
         campos.resultados.replaceChildren();
-        campos.pesquisa.textContent = "Localização selecionada.";
+        campos.pesquisa.textContent =
+          "Localização selecionada.";
       });
 
       campos.resultados.appendChild(botao);
@@ -1548,7 +1843,8 @@ document.getElementById("search-form")
 
   } catch (erro) {
     console.error(erro);
-    campos.pesquisa.textContent = "Não foi possível pesquisar agora.";
+    campos.pesquisa.textContent =
+      "Não foi possível pesquisar agora.";
   } finally {
     pesquisaEmCurso = false;
     campos.botao.disabled = false;
@@ -1556,7 +1852,9 @@ document.getElementById("search-form")
   }
 });
 
+// =====================================================
 // RELATÓRIO PDF
+// =====================================================
 
 document.getElementById("print-report")
 .addEventListener("click",() => {
@@ -1564,10 +1862,13 @@ document.getElementById("print-report")
     alert("Selecione primeiro uma localização.");
     return;
   }
+
   window.print();
 });
 
+// =====================================================
 // INICIAR
+// =====================================================
 
 atualizarEstado();
 carregarCamada("altitude");
