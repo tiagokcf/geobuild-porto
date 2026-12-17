@@ -117,21 +117,15 @@ html,body,.app-shell{height:auto!important;overflow:visible!important;display:bl
 }
 </style>
 </head>
-
 <body>
 <div class="app-shell">
 <div class="left-panel">
-
 <header class="brand-header">
 <div class="brand">
 <img src="./Logotipo.svg" alt="Info Building Porto" class="brand-logo" onerror="this.onerror=null;this.src='./logotipo.png'">
-<div class="brand-text">
-<h1>Info Building <span>PORTO</span></h1>
-<p>WebGIS · Território acessível a todos</p>
-</div>
+<div class="brand-text"><h1>Info Building <span>PORTO</span></h1><p>WebGIS · Território acessível a todos</p></div>
 </div>
 </header>
-
 <aside class="sidebar">
 
 <section class="card search-card">
@@ -166,11 +160,9 @@ html,body,.app-shell{height:auto!important;overflow:visible!important;display:bl
 <section class="card polygon-card">
 <h2>Análise de áreas</h2>
 <p class="small">Selecione uma geometria municipal ou desenhe uma área. Pode ajustar os vértices e comparar as medições.</p>
-
 <button id="polygon-auto" class="primary-button" type="button" aria-pressed="false">Selecionar área automaticamente</button>
 <p id="auto-status" class="status" role="status">Seleção automática desativada.</p>
 <div id="geometry-options" aria-live="polite"></div>
-
 <button id="polygon-adjust" class="secondary-button" type="button" disabled>Ajustar contorno automático</button>
 <button id="polygon-toggle-original" class="secondary-button" type="button" disabled>Ocultar contorno original</button>
 <button id="polygon-restore" class="secondary-button" type="button" disabled>Restaurar contorno original</button>
@@ -281,10 +273,8 @@ html,body,.app-shell{height:auto!important;overflow:visible!important;display:bl
 <section class="card ads-card"><h3>Anúncios de terrenos</h3><p>Funcionalidade reservada para publicação futura de terrenos pelos anunciantes.</p></section>
 <p id="data-status" class="status" role="status">A carregar dados geográficos...</p>
 </aside>
-
 <div class="panel-footer">© 2026 Info Building Porto · Tiago Cardoso · Informação territorial preliminar</div>
 </div>
-
 <main class="map-area" id="map-area">
 <div id="map" aria-label="Mapa interativo do Porto"></div>
 <div id="map-notice" class="map-notice" role="status"></div>
@@ -297,7 +287,6 @@ html,body,.app-shell{height:auto!important;overflow:visible!important;display:bl
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/proj4@2.12.1/dist/proj4.js"></script>
-
 <script>
 "use strict";
 
@@ -593,7 +582,7 @@ const fechado=ring.length>1&&ring[0][0]===ring[ring.length-1][0]&&ring[0][1]===r
 return (fechado?ring.slice(0,-1):ring).map(p=>L.latLng(p[1],p[0]));
 }
 
-/* ESTADO */
+/* ESTADO DOS POLÍGONOS */
 let modoDesenho=false,modoAutomatico=false,modoAjuste=false;
 let vertices=[],linhaDesenho=null,poligono=null,poligonoAutomatico=null,camadaAjustada=null;
 let pedidoPoligono=0,consultaAutomaticaAtual=0;
@@ -669,7 +658,7 @@ document.getElementById("comparison-panel").classList.add("active");
 }
 function apresentarMedidas(geometry,origem){
 const m=medirGeometria(geometry);
-geometriaAtiva=structuredClone(geometry);
+geometriaAtiva=JSON.parse(JSON.stringify(geometry));
 resultadoPoligono.replaceChildren();
 adicionarLinhaResultado("Origem da geometria",origem);
 adicionarLinhaResultado("Área aproximada",formatarNumero(m.area)+" m²");
@@ -708,7 +697,7 @@ escrever("report-elevation","Indisponível");escrever("report-slope","Indisponí
 }finally{clearTimeout(timer);}
 }
 
-/* SVG DO RELATÓRIO */
+/* REPRESENTAÇÕES SVG DO RELATÓRIO */
 function criarSVGGeometria(geometry,modo){
 const ns="http://www.w3.org/2000/svg";
 const svg=document.createElementNS(ns,"svg");
@@ -774,11 +763,11 @@ secao.classList.add("active");
 }catch(e){console.error("Representações do relatório:",e);secao.classList.remove("active");}
 }
 
-/* AJUSTE */
+/* AJUSTE DE VÉRTICES */
 function desenharAjuste(){
 if(camadaAjustada){map.removeLayer(camadaAjustada);camadaAjustada=null;}
 if(!geometriaAjustada)return;
-camadaAjustada=L.geoJSON({type:"Feature",geometry:geometriaAjustada,properties:{}},{style:{color:"#C8553D",weight:3,fillColor:"#C8553D",fillOpacity:.13}}).addTo(map);
+camadaAjustada=L.geoJSON({type:"Feature",geometry:geometriaAjustada,properties:{}},{style:{color:"#C8553D",weight:3,fillColor:"#C8553D",fillOpacity:.13},interactive:false}).addTo(map);
 }
 function ativarVerticesAjuste(){
 marcasAjuste.clearLayers();
@@ -817,12 +806,13 @@ return (p.descricao||p.layer||"Geometria cartográfica")+" · ID "+(p.objectid??
 async function escolherGeometria(feature,index){
 if(!geometriaValida(feature))return;
 consultaAutomaticaAtual++;
+pedidoPoligono++;
 if(poligonoAutomatico)map.removeLayer(poligonoAutomatico);
 if(camadaAjustada){map.removeLayer(camadaAjustada);camadaAjustada=null;}
 marcasAjuste.clearLayers();modoAjuste=false;
-geometriaOriginal=structuredClone(feature.geometry);geometriaAjustada=null;originalVisivel=true;
+geometriaOriginal=JSON.parse(JSON.stringify(feature.geometry));geometriaAjustada=null;originalVisivel=true;
 opcoesGeometria.replaceChildren();
-poligonoAutomatico=L.geoJSON(feature,{style:{color:"#12408F",weight:3,fillColor:"#7FA6E8",fillOpacity:.20}}).addTo(map);
+poligonoAutomatico=L.geoJSON(feature,{style:{color:"#12408F",weight:3,fillColor:"#7FA6E8",fillOpacity:.20},interactive:false}).addTo(map);
 const bounds=poligonoAutomatico.getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30],maxZoom:20});
 origemAtual="Cartografia municipal do Porto · "+descricaoGeometria(feature,index);
 estadoAutomatico.textContent="Geometria selecionada: "+descricaoGeometria(feature,index);
@@ -854,7 +844,7 @@ atualizarModoAutomatico();
 });
 btnAjustar.addEventListener("click",()=>{
 if(!geometriaOriginal||geometriaOriginal.type!=="Polygon")return;
-geometriaAjustada=structuredClone(geometriaOriginal);modoAjuste=true;
+geometriaAjustada=JSON.parse(JSON.stringify(geometriaOriginal));modoAjuste=true;
 desenharAjuste();ativarVerticesAjuste();atualizarComparacao();
 btnRestaurar.disabled=false;atualizarBotaoOriginal();
 estadoPoligono.textContent="Arraste os vértices laranja para ajustar o contorno. O azul permanece original.";
@@ -893,7 +883,7 @@ if(vertices.length<3)return;
 modoDesenho=false;btnInicio.disabled=false;btnFim.disabled=true;btnUndo.disabled=true;avisoMapa("");
 if(linhaDesenho){map.removeLayer(linhaDesenho);linhaDesenho=null;}
 marcasVertices.clearLayers();
-poligono=L.polygon(vertices,{color:"#C8553D",weight:3,fillOpacity:.16}).addTo(map);
+poligono=L.polygon(vertices,{color:"#C8553D",weight:3,fillOpacity:.16,interactive:false}).addTo(map);
 await analisarPoligono(geometriaDeVertices(vertices),"Polígono desenhado manualmente");
 });
 
@@ -944,4 +934,17 @@ setTimeout(()=>map.invalidateSize(),80);
 }
 });
 document.getElementById("print-report").addEventListener("click",()=>{
-if(!ultimoPonto&&!poligono&&!poligonoAutomatico){alert("Selecione uma localização ou uma área.");return;}
+if(!ultimoPonto&&!geometriaAtiva){alert("Selecione uma localização ou uma área.");return;}
+window.print();
+});
+
+atualizarModoAutomatico();
+atualizarBotaoOriginal();
+atualizarEstado();
+
+carregarCamada("altitude");
+carregarCamada("declividade");
+
+</script>
+</body>
+</html>
