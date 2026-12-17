@@ -9,26 +9,67 @@
 <link rel="icon" href="./logotipo.png" type="image/png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500;600;700;800&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <style>
-:root{--azulejo:#12408F;--marinho:#0B1F3F;--rio:#7FA6E8;--terracota:#C8553D;--nevoa:#EEF2F7;--texto:#0B1F3F;--secundario:#52647F;--borda:#D7E0ED}
+:root{
+  --azulejo:#12408F;
+  --marinho:#0B1F3F;
+  --rio:#7FA6E8;
+  --terracota:#C8553D;
+  --nevoa:#EEF2F7;
+  --texto:#0B1F3F;
+  --secundario:#52647F;
+  --borda:#D7E0ED;
+}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%}
 body{font:13px "Poppins",Arial,sans-serif;color:var(--texto);background:var(--nevoa);overflow:hidden}
-button,input{font:inherit}button{cursor:pointer}
+button,input{font:inherit}
+button{cursor:pointer}
 :focus-visible{outline:3px solid var(--terracota);outline-offset:2px}
 .app-shell{display:flex;width:100%;height:100dvh;min-height:0}
-.left-panel{width:365px;min-width:320px;flex-shrink:0;display:flex;flex-direction:column;min-height:0;background:var(--nevoa);border-right:1px solid var(--borda)}
-.brand-header{background:var(--marinho);color:#fff;padding:12px 15px;border-bottom:3px solid var(--azulejo);flex-shrink:0}
-.brand{display:flex;align-items:center;gap:12px}
-.brand-logo{width:118px;height:118px;object-fit:contain;flex-shrink:0}
+.left-panel{
+  width:365px;min-width:320px;flex-shrink:0;
+  display:flex;flex-direction:column;min-height:0;
+  background:var(--nevoa);border-right:1px solid var(--borda);
+}
+.brand-header{
+  background:var(--marinho);
+  color:#fff;
+  padding:5px 13px;
+  border-bottom:3px solid var(--azulejo);
+  flex-shrink:0;
+}
+.brand{display:flex;align-items:center;gap:9px;min-height:76px}
+.brand-logo{
+  width:100px;height:100px;object-fit:contain;
+  flex-shrink:0;
+}
 .brand-text{min-width:0}
-.brand h1{font:800 21px/1.2 "Montserrat",sans-serif;margin:0;letter-spacing:-.5px}
-.brand h1 span{display:block;color:var(--rio);font-weight:600;letter-spacing:3px;margin-top:4px}
-.brand p{font-size:10px;color:#CBD8ED;line-height:1.5;margin:7px 0 0}
-.sidebar{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:14px;scrollbar-gutter:stable}
+.brand h1{
+  font:800 18px/1.12 "Montserrat",sans-serif;
+  margin:0;letter-spacing:-.5px;
+}
+.brand h1 span{
+  display:block;color:var(--rio);
+  font-weight:600;letter-spacing:2.5px;margin-top:3px;
+}
+.brand p{
+  font-size:9px;color:#CBD8ED;
+  line-height:1.35;margin:5px 0 0;
+}
+.sidebar{
+  flex:1;min-height:0;overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:12px;scrollbar-gutter:stable;
+}
 .map-area{flex:1;min-width:0;min-height:0;position:relative}
 #map{height:100%;width:100%;background:#E4EAF2}
-.card{background:white;border:1px solid var(--borda);border-radius:11px;padding:15px;margin-bottom:13px;box-shadow:0 4px 18px rgba(11,31,63,.06)}
+.card{
+  background:white;border:1px solid var(--borda);
+  border-radius:11px;padding:15px;margin-bottom:13px;
+  box-shadow:0 4px 18px rgba(11,31,63,.06);
+}
 h2,h3{font-family:"Montserrat",sans-serif;color:var(--marinho)}
 h2{font-size:16px;margin:0 0 12px}
 h3{font-size:13px;margin:19px 0 10px;padding-bottom:7px;border-bottom:1px solid var(--borda)}
@@ -37,12 +78,20 @@ h3{font-size:13px;margin:19px 0 10px;padding-bottom:7px;border-bottom:1px solid 
 .search-card{border-top:4px solid var(--azulejo)}
 label.field-label{display:block;font-weight:600;font-size:11px;margin-bottom:7px}
 input[type=search]{width:100%;padding:11px;border:1px solid var(--borda);border-radius:7px}
-.primary-button,.secondary-button{width:100%;border:0;border-radius:7px;padding:10px;margin-top:9px;font-weight:600}
+.primary-button,.secondary-button{
+  width:100%;border:0;border-radius:7px;
+  padding:10px;margin-top:9px;font-weight:600;
+}
 .primary-button{background:var(--azulejo);color:white}
 .secondary-button{background:#E3EAF5;color:var(--marinho);border:1px solid var(--borda)}
 .primary-button:hover{background:#0B3074}
 button:disabled{opacity:.55;cursor:not-allowed}
-.result{display:block;width:100%;text-align:left;padding:10px;margin-top:7px;background:var(--nevoa);border:1px solid var(--borda);border-radius:7px;color:var(--texto);font-size:11px}
+.result{
+  display:block;width:100%;text-align:left;
+  padding:10px;margin-top:7px;background:var(--nevoa);
+  border:1px solid var(--borda);border-radius:7px;
+  color:var(--texto);font-size:11px;
+}
 .choice{display:flex;align-items:center;gap:9px;margin:11px 0;font-size:11px;cursor:pointer}
 .choice input{accent-color:var(--azulejo);width:15px;height:15px;flex-shrink:0}
 .map-card{border-left:3px solid var(--rio)}
@@ -55,13 +104,23 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .info-row{padding:9px 0;border-bottom:1px solid var(--borda);line-height:1.6;overflow-wrap:anywhere}
 .info-label{display:block;font-size:10px;color:var(--secundario);font-weight:600;margin-bottom:3px}
 .indicator-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 0}
-.indicator{background:var(--nevoa);border:1px solid var(--borda);border-radius:9px;padding:11px;min-width:0}
+.indicator{
+  background:var(--nevoa);border:1px solid var(--borda);
+  border-radius:9px;padding:11px;min-width:0;
+}
 .indicator:first-child{border-top:3px solid var(--azulejo)}
 .indicator:last-child{border-top:3px solid var(--terracota)}
 .indicator-label{display:block;font-size:9px;color:var(--secundario);font-weight:600}
-.indicator-value{display:block;font:700 16px "Montserrat",sans-serif;color:var(--azulejo);margin-top:7px;overflow-wrap:anywhere}
+.indicator-value{
+  display:block;font:700 16px "Montserrat",sans-serif;
+  color:var(--azulejo);margin-top:7px;overflow-wrap:anywhere;
+}
 .indicator:last-child .indicator-value{color:var(--terracota)}
-.summary-item{padding:10px;margin:8px 0;background:var(--nevoa);border-left:4px solid var(--azulejo);border-radius:5px;font-size:11px;line-height:1.6}
+.summary-item{
+  padding:10px;margin:8px 0;background:var(--nevoa);
+  border-left:4px solid var(--azulejo);border-radius:5px;
+  font-size:11px;line-height:1.6;
+}
 .summary-item.attention{border-left-color:var(--terracota)}
 .summary-item.pending{border-left-color:var(--secundario)}
 .nearby-item{padding:10px 0;border-bottom:1px solid var(--borda);font-size:11px}
@@ -71,53 +130,116 @@ button:disabled{opacity:.55;cursor:not-allowed}
 .nearby-link{display:inline-block;color:var(--azulejo);margin-top:4px;font-size:10px}
 .nearby-note{font-size:10px;color:var(--secundario)}
 .ads-card{border-left:3px solid var(--terracota)}
-.panel-footer{background:var(--marinho);color:#B7C8E2;padding:7px;font-size:9px;text-align:center;white-space:nowrap;flex-shrink:0}
-.map-notice{position:absolute;top:12px;left:50px;z-index:500;background:white;padding:8px 12px;border-radius:8px;box-shadow:0 3px 12px #0002;font-size:11px;max-width:calc(100% - 70px);display:none}
+.panel-footer{
+  background:var(--marinho);color:#B7C8E2;
+  padding:7px;font-size:9px;text-align:center;
+  white-space:nowrap;flex-shrink:0;
+}
+.map-notice{
+  position:absolute;top:12px;left:50px;z-index:500;
+  background:white;padding:8px 12px;border-radius:8px;
+  box-shadow:0 3px 12px #0002;font-size:11px;
+  max-width:calc(100% - 70px);display:none;
+}
 .map-notice.active{display:block}
 .mode-active{background:#0B3074}
-.geometry-option{display:block;width:100%;text-align:left;padding:10px;margin-top:7px;border:1px solid var(--borda);border-radius:7px;background:var(--nevoa);color:var(--texto);font-size:11px}
+.geometry-option{
+  display:block;width:100%;text-align:left;padding:10px;
+  margin-top:7px;border:1px solid var(--borda);
+  border-radius:7px;background:var(--nevoa);
+  color:var(--texto);font-size:11px;
+}
 .geometry-option:hover{border-color:var(--azulejo)}
-.geometry-source{font-size:10px;color:var(--secundario);margin-top:7px;line-height:1.6}
-.map-tools{position:absolute;right:12px;top:12px;z-index:600;display:flex;flex-direction:column;gap:7px}
-.map-tool{background:#fff;color:var(--marinho);border:1px solid var(--borda);border-radius:8px;padding:9px 11px;box-shadow:0 2px 8px #0002;font-size:11px;font-weight:700}
+.map-tools{
+  position:absolute;right:12px;top:12px;z-index:600;
+  display:flex;flex-direction:column;gap:7px;
+}
+.map-tool{
+  background:#fff;color:var(--marinho);
+  border:1px solid var(--borda);border-radius:8px;
+  padding:9px 11px;box-shadow:0 2px 8px #0002;
+  font-size:11px;font-weight:700;
+}
 .map-tool:hover{background:#E3EAF5}
 .map-area.expanded{position:fixed;inset:0;z-index:2000;background:#fff}
-.vertex-handle{background:#fff;border:3px solid #C8553D;border-radius:50%;width:14px;height:14px;box-shadow:0 1px 5px #0005}
+.vertex-handle{
+  background:#fff;border:3px solid #C8553D;
+  border-radius:50%;width:14px;height:14px;
+  box-shadow:0 1px 5px #0005;
+}
 #area-report{display:none}
 #area-report.active{display:block}
-.area-report-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
-.area-report-box{background:var(--nevoa);border:1px solid var(--borda);border-radius:8px;padding:11px}
+.area-report-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:9px;margin:10px 0;
+}
+.area-report-box{
+  background:var(--nevoa);border:1px solid var(--borda);
+  border-radius:8px;padding:11px;
+}
 .area-report-box span{display:block;font-size:10px;color:var(--secundario)}
-.area-report-box strong{display:block;font:700 17px "Montserrat",sans-serif;color:var(--azulejo);margin-top:6px;overflow-wrap:anywhere}
+.area-report-box strong{
+  display:block;font:700 17px "Montserrat",sans-serif;
+  color:var(--azulejo);margin-top:6px;overflow-wrap:anywhere;
+}
+.compare-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:8px;margin:10px 0;
+}
+.compare-box{
+  background:var(--nevoa);border:1px solid var(--borda);
+  border-radius:8px;padding:10px;
+}
+.compare-box span{display:block;font-size:10px;color:var(--secundario)}
+.compare-box strong{display:block;margin-top:5px;font-size:14px;color:var(--azulejo)}
+.compare-note{font-size:10px;color:var(--secundario);line-height:1.6}
+#comparison-panel{display:none}
+#comparison-panel.active{display:block}
 @media(max-width:768px){
-html,body{height:auto;overflow:auto}
-.app-shell{flex-direction:column;height:auto}
-.left-panel{width:100%;min-width:0;border-right:0}
-.brand-logo{width:90px;height:90px}
-.sidebar{max-height:48dvh;overflow-y:auto}
-.map-area{height:52dvh;min-height:350px;flex:none}
-.map-area.expanded{height:100dvh;min-height:0}
-.panel-footer{white-space:normal}
+  html,body{height:auto;overflow:auto}
+  .app-shell{flex-direction:column;height:auto}
+  .left-panel{width:100%;min-width:0;border-right:0}
+  .brand-logo{width:88px;height:88px}
+  .brand h1{font-size:17px}
+  .sidebar{max-height:48dvh;overflow-y:auto}
+  .map-area{height:52dvh;min-height:350px;flex:none}
+  .map-area.expanded{height:100dvh;min-height:0}
+  .panel-footer{white-space:normal}
 }
 @media print{
-@page{margin:15mm}
-html,body,.app-shell{height:auto!important;overflow:visible!important;display:block!important;background:white!important}
-.brand-header,.map-area,.search-card,.map-card,.layers-card,.polygon-card,.ads-card,.panel-footer,.print-button,#data-status{display:none!important}
-.left-panel,.sidebar{width:100%!important;max-height:none!important;height:auto!important;overflow:visible!important;padding:0!important;border:0!important}
-.card{box-shadow:none;break-inside:avoid}
-.summary-item,.nearby-item,.info-row{break-inside:avoid}
+  @page{margin:15mm}
+  html,body,.app-shell{
+    height:auto!important;overflow:visible!important;
+    display:block!important;background:white!important;
+  }
+  .brand-header,.map-area,.search-card,.map-card,.layers-card,
+  .polygon-card,.ads-card,.panel-footer,.print-button,
+  #data-status{display:none!important}
+  .left-panel,.sidebar{
+    width:100%!important;max-height:none!important;
+    height:auto!important;overflow:visible!important;
+    padding:0!important;border:0!important;
+  }
+  .card{box-shadow:none;break-inside:avoid}
+  .summary-item,.nearby-item,.info-row{break-inside:avoid}
 }
 </style>
 </head>
+
 <body>
 <div class="app-shell">
 <div class="left-panel">
+
 <header class="brand-header">
 <div class="brand">
 <img src="./Logotipo.svg" alt="Info Building Porto" class="brand-logo" onerror="this.onerror=null;this.src='./logotipo.png'">
-<div class="brand-text"><h1>Info Building <span>PORTO</span></h1><p>WebGIS · Território acessível a todos</p></div>
+<div class="brand-text">
+<h1>Info Building <span>PORTO</span></h1>
+<p>WebGIS · Território acessível a todos</p>
+</div>
 </div>
 </header>
+
 <aside class="sidebar">
 
 <section class="card search-card">
@@ -136,7 +258,7 @@ html,body,.app-shell{height:auto!important;overflow:visible!important;display:bl
 <label class="choice"><input type="radio" name="map-type" value="ruas" checked>Mapa de ruas</label>
 <label class="choice"><input type="radio" name="map-type" value="satelite">Imagem aérea / satélite</label>
 <label class="choice"><input type="radio" name="map-type" value="terreno">Mapa de terreno</label>
-<p class="small">Pode ampliar o mapa até ao nível 22. Acima da resolução original, a imagem é apenas ampliada visualmente.</p>
+<p class="small">Zoom até ao nível 22. Acima da resolução original, a imagem é ampliada visualmente.</p>
 </section>
 
 <section class="card layers-card">
@@ -151,15 +273,32 @@ html,body,.app-shell{height:auto!important;overflow:visible!important;display:bl
 
 <section class="card polygon-card">
 <h2>Análise de áreas</h2>
-<p class="small">Selecione uma geometria existente ou desenhe uma área. A área e o perímetro são calculados localmente, mesmo sem resposta do backend.</p>
+<p class="small">Selecione uma geometria municipal ou desenhe uma área. Pode ajustar os vértices e comparar as medições.</p>
+
 <button id="polygon-auto" class="primary-button" type="button" aria-pressed="false">Selecionar área automaticamente</button>
 <p id="auto-status" class="status" role="status">Seleção automática desativada.</p>
 <div id="geometry-options" aria-live="polite"></div>
+
+<button id="polygon-adjust" class="secondary-button" type="button" disabled>Ajustar contorno automático</button>
+<button id="polygon-restore" class="secondary-button" type="button" disabled>Restaurar contorno original</button>
+
+<div id="comparison-panel">
+<h3>Comparação de geometrias</h3>
+<div class="compare-grid">
+<div class="compare-box"><span>Área original</span><strong id="compare-original">---</strong></div>
+<div class="compare-box"><span>Área ajustada</span><strong id="compare-adjusted">---</strong></div>
+<div class="compare-box"><span>Diferença absoluta</span><strong id="compare-absolute">---</strong></div>
+<div class="compare-box"><span>Diferença relativa</span><strong id="compare-relative">---</strong></div>
+</div>
+<p class="compare-note">A geometria original permanece preservada. A área ajustada resulta dos vértices indicados pelo utilizador.</p>
+</div>
+
 <h3>Desenho manual assistido</h3>
 <button id="polygon-start" class="secondary-button" type="button">Desenhar área</button>
 <button id="polygon-undo" class="secondary-button" type="button" disabled>Desfazer último vértice</button>
 <button id="polygon-finish" class="secondary-button" type="button" disabled>Concluir polígono</button>
 <button id="polygon-clear" class="secondary-button" type="button">Limpar seleção / desenho</button>
+
 <p id="polygon-status" class="status" role="status">Nenhuma área selecionada.</p>
 <div id="polygon-results" aria-live="polite"></div>
 </section>
@@ -226,7 +365,7 @@ html,body,.app-shell{height:auto!important;overflow:visible!important;display:bl
 <p class="small"><strong>Urbanismo:</strong> Câmara Municipal do Porto, serviço WMS do PDM. Confirmar informação oficial e data de referência.</p>
 <p class="small"><strong>Moradas e serviços:</strong> OpenStreetMap, Nominatim e Overpass. Os dados podem estar incompletos.</p>
 <p class="small"><strong>Geometrias:</strong> seleção automática experimental através de Cartografia_PDM2021. Os contornos não constituem necessariamente limites cadastrais.</p>
-<p class="small"><strong>Desenho manual:</strong> os limites indicados pelo utilizador são aproximados. A ampliação do mapa não aumenta a precisão da fonte cartográfica.</p>
+<p class="small"><strong>Desenho e ajuste:</strong> os limites indicados pelo utilizador são aproximados. A ampliação do mapa não aumenta a precisão da fonte cartográfica.</p>
 <p class="small">Este relatório não determina a edificabilidade nem substitui levantamento topográfico, informação prévia municipal ou parecer técnico.</p>
 <button id="print-report" class="primary-button print-button" type="button">Gerar relatório / Guardar PDF</button>
 </section>
@@ -234,6 +373,7 @@ html,body,.app-shell{height:auto!important;overflow:visible!important;display:bl
 <section class="card ads-card"><h3>Anúncios de terrenos</h3><p>Funcionalidade reservada para publicação futura de terrenos pelos anunciantes.</p></section>
 <p id="data-status" class="status" role="status">A carregar dados geográficos...</p>
 </aside>
+
 <div class="panel-footer">© 2026 Info Building Porto · Tiago Cardoso · Informação territorial preliminar</div>
 </div>
 
@@ -509,26 +649,16 @@ atualizarRasters(lat,lng);consultarTodasCamadas(lat,lng,id);consultarProximidade
 if(!endereco)obterMorada(lat,lng,id);
 }
 
-/* GEOMETRIA: ÁREA E PERÍMETRO LOCAIS */
-function anelProjetado(ring){
-return ring.map(p=>proj4("EPSG:4326","EPSG:3763",[p[0],p[1]]));
-}
+/* GEOMETRIA */
+function anelProjetado(ring){return ring.map(p=>proj4("EPSG:4326","EPSG:3763",[p[0],p[1]]));}
 function areaAnel(ring){
-const pts=anelProjetado(ring);
-let soma=0;
-for(let i=0;i<pts.length;i++){
-const a=pts[i],b=pts[(i+1)%pts.length];
-soma+=a[0]*b[1]-b[0]*a[1];
-}
+const pts=anelProjetado(ring);let soma=0;
+for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];soma+=a[0]*b[1]-b[0]*a[1];}
 return Math.abs(soma)/2;
 }
 function perimetroAnel(ring){
-const pts=anelProjetado(ring);
-let total=0;
-for(let i=0;i<pts.length;i++){
-const a=pts[i],b=pts[(i+1)%pts.length];
-total+=Math.hypot(b[0]-a[0],b[1]-a[1]);
-}
+const pts=anelProjetado(ring);let total=0;
+for(let i=0;i<pts.length;i++){const a=pts[i],b=pts[(i+1)%pts.length];total+=Math.hypot(b[0]-a[0],b[1]-a[1]);}
 return total;
 }
 function medirGeometria(geometry){
@@ -537,21 +667,31 @@ const polys=geometry.type==="Polygon"?[geometry.coordinates]:geometry.coordinate
 let area=0,perimetro=0;
 for(const poly of polys){
 if(!Array.isArray(poly)||!poly.length)continue;
-area+=areaAnel(poly[0]);
-perimetro+=perimetroAnel(poly[0]);
-for(let i=1;i<poly.length;i++){
-area-=areaAnel(poly[i]);
-perimetro+=perimetroAnel(poly[i]);
-}
+area+=areaAnel(poly[0]);perimetro+=perimetroAnel(poly[0]);
+for(let i=1;i<poly.length;i++){area-=areaAnel(poly[i]);perimetro+=perimetroAnel(poly[i]);}
 }
 if(!Number.isFinite(area)||!Number.isFinite(perimetro)||area<=0)throw Error("Geometria inválida");
 return {area,perimetro};
 }
+function geometriaDeVertices(vertices){
+const coords=vertices.map(v=>[v.lng,v.lat]);
+coords.push([...coords[0]]);
+return {type:"Polygon",coordinates:[coords]};
+}
+function verticesDaGeometria(geometry){
+if(!geometry||geometry.type!=="Polygon"||!Array.isArray(geometry.coordinates?.[0]))return null;
+const ring=geometry.coordinates[0];
+const semFecho=ring.length>1&&ring[0][0]===ring[ring.length-1][0]&&ring[0][1]===ring[ring.length-1][1]?ring.slice(0,-1):ring;
+return semFecho.map(p=>L.latLng(p[1],p[0]));
+}
 
 let modoDesenho=false,modoAutomatico=false,vertices=[],linhaDesenho=null,poligono=null,poligonoAutomatico=null,pedidoPoligono=0,consultaAutomaticaAtual=0;
-let geometriasEncontradas=[],geometriaSelecionada=null;
+let geometriaOriginal=null,geometriaAjustada=null,camadaAjustada=null,modoAjuste=false,origemAtual="";
 const marcasVertices=L.layerGroup().addTo(map);
+const marcasAjuste=L.layerGroup().addTo(map);
+
 const btnInicio=document.getElementById("polygon-start"),btnFim=document.getElementById("polygon-finish"),btnLimpar=document.getElementById("polygon-clear"),btnUndo=document.getElementById("polygon-undo"),btnAutomatico=document.getElementById("polygon-auto");
+const btnAjustar=document.getElementById("polygon-adjust"),btnRestaurar=document.getElementById("polygon-restore");
 const estadoPoligono=document.getElementById("polygon-status"),resultadoPoligono=document.getElementById("polygon-results"),estadoAutomatico=document.getElementById("auto-status"),opcoesGeometria=document.getElementById("geometry-options");
 
 function atualizarModoAutomatico(){
@@ -569,31 +709,28 @@ marcasVertices.clearLayers();
 vertices.forEach((v,i)=>{
 const icon=L.divIcon({className:"",html:'<div class="vertex-handle"></div>',iconSize:[14,14],iconAnchor:[7,7]});
 const marker=L.marker(v,{icon,draggable:true}).addTo(marcasVertices);
-marker.on("dragend",e=>{
-vertices[i]=e.target.getLatLng();
-atualizarLinha();
+marker.on("dragend",e=>{vertices[i]=e.target.getLatLng();atualizarLinha();});
 });
-});
-btnFim.disabled=vertices.length<3;
-btnUndo.disabled=vertices.length===0;
+btnFim.disabled=vertices.length<3;btnUndo.disabled=vertices.length===0;
 }
 function adicionarVertice(latlng){
 if(vertices.length>=500){estadoPoligono.textContent="Limite de 500 vértices atingido.";return;}
-vertices.push(latlng);
-atualizarMarcas();atualizarLinha();
+vertices.push(latlng);atualizarMarcas();atualizarLinha();
 estadoPoligono.textContent=vertices.length+" vértices selecionados. Pode arrastar os pontos para corrigir.";
 }
 function limparSelecao(){
-pedidoPoligono++;consultaAutomaticaAtual++;
-modoDesenho=false;vertices=[];marcasVertices.clearLayers();
+pedidoPoligono++;consultaAutomaticaAtual++;modoDesenho=false;modoAjuste=false;vertices=[];
+marcasVertices.clearLayers();marcasAjuste.clearLayers();
 if(linhaDesenho){map.removeLayer(linhaDesenho);linhaDesenho=null;}
 if(poligono){map.removeLayer(poligono);poligono=null;}
 if(poligonoAutomatico){map.removeLayer(poligonoAutomatico);poligonoAutomatico=null;}
-geometriasEncontradas=[];geometriaSelecionada=null;
+if(camadaAjustada){map.removeLayer(camadaAjustada);camadaAjustada=null;}
+geometriaOriginal=null;geometriaAjustada=null;origemAtual="";
 opcoesGeometria.replaceChildren();resultadoPoligono.replaceChildren();
-btnInicio.disabled=false;btnFim.disabled=true;btnUndo.disabled=true;
+btnInicio.disabled=false;btnFim.disabled=true;btnUndo.disabled=true;btnAjustar.disabled=true;btnRestaurar.disabled=true;
 estadoPoligono.textContent="Nenhuma área selecionada.";
 document.getElementById("area-report").classList.remove("active");
+document.getElementById("comparison-panel").classList.remove("active");
 avisoMapa("");
 }
 function adicionarLinhaResultado(label,value){
@@ -601,6 +738,16 @@ const el=document.createElement("div");el.className="info-row";
 const a=document.createElement("span");a.className="info-label";a.textContent=label;
 const b=document.createElement("span");b.textContent=value;
 el.append(a,b);resultadoPoligono.appendChild(el);
+}
+function atualizarComparacao(){
+if(!geometriaOriginal||!geometriaAjustada)return;
+const original=medirGeometria(geometriaOriginal),ajustada=medirGeometria(geometriaAjustada);
+const delta=ajustada.area-original.area;
+escrever("compare-original",formatarNumero(original.area)+" m²");
+escrever("compare-adjusted",formatarNumero(ajustada.area)+" m²");
+escrever("compare-absolute",formatarNumero(Math.abs(delta))+" m²");
+escrever("compare-relative",formatarNumero(original.area>0?delta/original.area*100:null)+" %");
+document.getElementById("comparison-panel").classList.add("active");
 }
 function apresentarMedidas(geometry,origem){
 const m=medirGeometria(geometry);
@@ -612,9 +759,7 @@ document.getElementById("area-report").classList.add("active");
 escrever("area-source",origem);
 escrever("report-area",formatarNumero(m.area)+" m²");
 escrever("report-perimeter",formatarNumero(m.perimetro)+" m");
-escrever("report-elevation","A consultar");
-escrever("report-slope","A consultar");
-escrever("report-coverage","A consultar");
+escrever("report-elevation","A consultar");escrever("report-slope","A consultar");escrever("report-coverage","A consultar");
 return m;
 }
 async function analisarPoligono(geometry,origem){
@@ -644,6 +789,28 @@ estadoPoligono.textContent="Área e perímetro disponíveis. Estatísticas avan�
 escrever("report-elevation","Indisponível");escrever("report-slope","Indisponível");escrever("report-coverage","Indisponível");
 }finally{clearTimeout(timer);}
 }
+function desenharAjuste(){
+if(camadaAjustada){map.removeLayer(camadaAjustada);camadaAjustada=null;}
+if(!geometriaAjustada)return;
+camadaAjustada=L.geoJSON({type:"Feature",geometry:geometriaAjustada,properties:{}},{style:{color:"#C8553D",weight:3,fillColor:"#C8553D",fillOpacity:.13}}).addTo(map);
+}
+function ativarVerticesAjuste(){
+marcasAjuste.clearLayers();
+const lista=verticesDaGeometria(geometriaAjustada);
+if(!lista||lista.length<3){estadoPoligono.textContent="Esta geometria não pode ser ajustada nesta versão.";return;}
+lista.forEach((v,i)=>{
+const icon=L.divIcon({className:"",html:'<div class="vertex-handle"></div>',iconSize:[14,14],iconAnchor:[7,7]});
+const marker=L.marker(v,{icon,draggable:true}).addTo(marcasAjuste);
+marker.on("dragend",async e=>{
+const atual=verticesDaGeometria(geometriaAjustada);
+atual[i]=e.target.getLatLng();
+geometriaAjustada=geometriaDeVertices(atual);
+desenharAjuste();
+atualizarComparacao();
+await analisarPoligono(geometriaAjustada,origemAtual+" · ajustada pelo utilizador");
+});
+});
+}
 function geometriaValida(f){return Boolean(f&&f.geometry&&["Polygon","MultiPolygon"].includes(f.geometry.type)&&Array.isArray(f.geometry.coordinates));}
 async function consultarPoligonosMunicipais(lat,lng){
 const params=new URLSearchParams({where:"1=1",geometry:`${lng},${lat}`,geometryType:"esriGeometryPoint",inSR:"4326",spatialRel:"esriSpatialRelIntersects",outFields:"objectid,layer,descricao,cod",returnGeometry:"true",outSR:"4326",resultRecordCount:"20",f:"geojson"});
@@ -651,8 +818,7 @@ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1
 try{
 const r=await fetch(MUNICIPAL_POLYGONS_URL+"?"+params,{signal:controller.signal});
 if(!r.ok)throw Error("Serviço municipal indisponível");
-const d=await r.json();
-if(d.error)throw Error(d.error.message||"Erro ArcGIS");
+const d=await r.json();if(d.error)throw Error(d.error.message||"Erro ArcGIS");
 if(!Array.isArray(d.features))throw Error("Resposta GeoJSON inválida");
 return d.features.filter(geometriaValida);
 }finally{clearTimeout(timer);}
@@ -665,23 +831,25 @@ async function escolherGeometria(feature,index){
 if(!geometriaValida(feature))return;
 consultaAutomaticaAtual++;
 if(poligonoAutomatico)map.removeLayer(poligonoAutomatico);
-geometriaSelecionada=feature;opcoesGeometria.replaceChildren();
-poligonoAutomatico=L.geoJSON(feature,{style:{color:"#12408F",weight:3,fillColor:"#7FA6E8",fillOpacity:.25}}).addTo(map);
-const bounds=poligonoAutomatico.getBounds();
-if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30],maxZoom:20});
-const descricao=descricaoGeometria(feature,index);
-estadoAutomatico.textContent="Geometria selecionada: "+descricao;
-await analisarPoligono(feature.geometry,"Cartografia municipal do Porto · "+descricao);
+if(camadaAjustada){map.removeLayer(camadaAjustada);camadaAjustada=null;}
+marcasAjuste.clearLayers();modoAjuste=false;
+geometriaOriginal=structuredClone(feature.geometry);geometriaAjustada=null;
+opcoesGeometria.replaceChildren();
+poligonoAutomatico=L.geoJSON(feature,{style:{color:"#12408F",weight:3,fillColor:"#7FA6E8",fillOpacity:.20}}).addTo(map);
+const bounds=poligonoAutomatico.getBounds();if(bounds.isValid())map.fitBounds(bounds,{padding:[30,30],maxZoom:20});
+origemAtual="Cartografia municipal do Porto · "+descricaoGeometria(feature,index);
+estadoAutomatico.textContent="Geometria selecionada: "+descricaoGeometria(feature,index);
+btnAjustar.disabled=feature.geometry.type!=="Polygon";btnRestaurar.disabled=true;
+document.getElementById("comparison-panel").classList.remove("active");
+await analisarPoligono(geometriaOriginal,origemAtual);
 }
 async function selecionarPoligonoAutomaticamente(lat,lng){
 const id=++consultaAutomaticaAtual;
-if(poligonoAutomatico){map.removeLayer(poligonoAutomatico);poligonoAutomatico=null;}
 opcoesGeometria.replaceChildren();estadoAutomatico.textContent="A procurar polígonos municipais...";
 try{
 const geometrias=await consultarPoligonosMunicipais(lat,lng);
 if(id!==consultaAutomaticaAtual)return;
 if(!geometrias.length){estadoAutomatico.textContent="Nenhuma geometria encontrada neste ponto. Utilize o desenho manual.";return;}
-geometriasEncontradas=geometrias;
 if(geometrias.length===1){await escolherGeometria(geometrias[0],0);return;}
 estadoAutomatico.textContent=geometrias.length+" geometrias encontradas. Escolha a área pretendida:";
 geometrias.forEach((f,i)=>{
@@ -692,11 +860,24 @@ b.addEventListener("click",()=>escolherGeometria(f,i));opcoesGeometria.appendChi
 }
 
 btnAutomatico.addEventListener("click",()=>{
-if(!modoAutomatico){
-if(modoDesenho)limparSelecao();
-modoAutomatico=true;avisoMapa("Seleção automática: clique numa área do mapa.");
-}else{modoAutomatico=false;avisoMapa("");}
+if(!modoAutomatico){if(modoDesenho)limparSelecao();modoAutomatico=true;avisoMapa("Seleção automática: clique numa área do mapa.");}
+else{modoAutomatico=false;avisoMapa("");}
 atualizarModoAutomatico();
+});
+btnAjustar.addEventListener("click",()=>{
+if(!geometriaOriginal||geometriaOriginal.type!=="Polygon")return;
+geometriaAjustada=structuredClone(geometriaOriginal);modoAjuste=true;
+desenharAjuste();ativarVerticesAjuste();atualizarComparacao();
+btnRestaurar.disabled=false;
+estadoPoligono.textContent="Arraste os vértices laranja para ajustar o contorno. O azul permanece original.";
+});
+btnRestaurar.addEventListener("click",async()=>{
+if(!geometriaOriginal)return;
+geometriaAjustada=null;modoAjuste=false;marcasAjuste.clearLayers();
+if(camadaAjustada){map.removeLayer(camadaAjustada);camadaAjustada=null;}
+document.getElementById("comparison-panel").classList.remove("active");
+btnRestaurar.disabled=true;
+await analisarPoligono(geometriaOriginal,origemAtual);
 });
 btnInicio.addEventListener("click",()=>{
 limparSelecao();modoAutomatico=false;atualizarModoAutomatico();
@@ -716,9 +897,27 @@ modoDesenho=false;btnInicio.disabled=false;btnFim.disabled=true;btnUndo.disabled
 if(linhaDesenho){map.removeLayer(linhaDesenho);linhaDesenho=null;}
 marcasVertices.clearLayers();
 poligono=L.polygon(vertices,{color:"#C8553D",weight:3,fillOpacity:.16}).addTo(map);
-const coords=vertices.map(v=>[v.lng,v.lat]);coords.push([...coords[0]]);
-await analisarPoligono({type:"Polygon",coordinates:[coords]},"Polígono desenhado manualmente");
+await analisarPoligono(geometriaDeVertices(vertices),"Polígono desenhado manualmente");
 });
+
+function atualizarMarcas(){
+marcasVertices.clearLayers();
+vertices.forEach((v,i)=>{
+const icon=L.divIcon({className:"",html:'<div class="vertex-handle"></div>',iconSize:[14,14],iconAnchor:[7,7]});
+const marker=L.marker(v,{icon,draggable:true}).addTo(marcasVertices);
+marker.on("dragend",e=>{vertices[i]=e.target.getLatLng();atualizarLinha();});
+});
+btnFim.disabled=vertices.length<3;btnUndo.disabled=vertices.length===0;
+}
+function atualizarLinha(){
+if(linhaDesenho){map.removeLayer(linhaDesenho);linhaDesenho=null;}
+if(vertices.length>1)linhaDesenho=L.polyline(vertices,{color:"#C8553D",weight:3,dashArray:"6,5"}).addTo(map);
+}
+function adicionarVertice(latlng){
+if(vertices.length>=500){estadoPoligono.textContent="Limite de 500 vértices atingido.";return;}
+vertices.push(latlng);atualizarMarcas();atualizarLinha();
+estadoPoligono.textContent=vertices.length+" vértices selecionados. Pode arrastar os pontos para corrigir.";
+}
 
 map.on("click",async e=>{
 if(modoDesenho){adicionarVertice(e.latlng);return;}
