@@ -2344,139 +2344,102 @@ function atualizarInterfaceMercado() {
   );
 }
 
-async function carregarIndicadoresINE() {
-  try {
-    const controller =
-      new AbortController();
+function apresentarMedidas(geometry, origem) {
+  const m = medirGeometria(geometry);
 
-    const timer = setTimeout(
-      () => controller.abort(),
-      15000
+  geometriaAtiva = JSON.parse(JSON.stringify(geometry));
+
+  resultadoPoligono.replaceChildren();
+
+  adicionarLinhaResultado(
+    "Origem da geometria",
+    origem
+  );
+
+  adicionarLinhaResultado(
+    "Área aproximada",
+    formatarNumero(m.area) + " m²"
+  );
+
+  adicionarLinhaResultado(
+    "Perímetro aproximado",
+    formatarNumero(m.perimetro) + " m"
+  );
+
+  document.getElementById("area-report")
+    .classList.add("active");
+
+  escrever("area-source", origem);
+  escrever("report-area", formatarNumero(m.area) + " m²");
+  escrever("report-perimeter", formatarNumero(m.perimetro) + " m");
+
+  escrever("report-elevation", "A consultar");
+  escrever("report-slope", "A consultar");
+  escrever("report-coverage", "A consultar");
+
+  /* REFERÊNCIA IMOBILIÁRIA POR FREGUESIA */
+
+  const nomeFreguesia = campos.freguesia.textContent;
+  const freguesia = encontrarFreguesia(nomeFreguesia);
+
+  const preco = freguesia
+    ? precosPorFreguesia.get(freguesia.codigo)
+    : null;
+
+  if (Number.isFinite(preco) && preco > 0) {
+    const valorIlustrativo = m.area * preco;
+
+    adicionarLinhaResultado(
+      "Freguesia de referência",
+      freguesia.nome
     );
 
-    let response;
-
-    try {
-      response = await fetch(
-        INE_URL,
-        {
-          signal: controller.signal,
-          cache: "no-store"
-        }
-      );
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (!response.ok) {
-      throw Error(
-        "API do INE indisponível"
-      );
-    }
-
-    const resposta =
-      await response.json();
-
-    const indicador =
-      Array.isArray(resposta)
-        ? resposta.find(
-            item =>
-              item.IndicadorCod === "0014763"
-          )
-        : null;
-
-    if (
-      !indicador ||
-      !indicador.Dados ||
-      typeof indicador.Dados !== "object"
-    ) {
-      throw Error(
-        "Estrutura inesperada da API"
-      );
-    }
-
-    const periodo =
-      indicador.UltimoPref &&
-      indicador.Dados[indicador.UltimoPref]
-        ? indicador.UltimoPref
-        : Object.keys(
-            indicador.Dados
-          )[0];
-
-    const registos =
-      indicador.Dados[periodo];
-
-    if (!Array.isArray(registos)) {
-      throw Error(
-        "Registos indisponíveis"
-      );
-    }
-
-    const porto = registos.filter(
-      item =>
-        item.geocod === INE_PORTO_CODE &&
-        item.geodsg === "Porto"
+    adicionarLinhaResultado(
+      "Preço mediano de habitação",
+      formatarPrecoINE(preco)
     );
 
-    function obterValor(codigo) {
-      const registo = porto.find(
-        item =>
-          item.dim_3 === codigo
-      );
-
-      if (!registo) return null;
-
-      const valor =
-        Number(registo.valor);
-
-      return Number.isFinite(valor)
-        ? valor
-        : null;
-    }
-
-    const total =
-      obterValor("H1");
-
-    const novos =
-      obterValor("H11");
-
-    const existentes =
-      obterValor("H12");
-
-    if (
-      total === null &&
-      novos === null &&
-      existentes === null
-    ) {
-      throw Error(
-        "Não foram encontrados valores para o Porto"
-      );
-    }
-
-    mercadoINE.periodo = periodo;
-
-    mercadoINE.atualizado =
-      indicador.DataUltimoAtualizacao ||
-      null;
-
-    mercadoINE.total = total;
-    mercadoINE.novos = novos;
-    mercadoINE.existentes = existentes;
-
-    mercadoINE.estado = "pronto";
-
-  } catch (erro) {
-    console.error(
-      "Indicadores INE:",
-      erro
+    adicionarLinhaResultado(
+      "Referência imobiliária ilustrativa",
+      valorIlustrativo.toLocaleString("pt-PT", {
+        style: "currency",
+        currency: "EUR"
+      })
     );
 
-    mercadoINE.estado = "erro";
+    adicionarLinhaResultado(
+      "Base de cálculo",
+      formatarNumero(m.area) +
+      " m² × " +
+      formatarPrecoINE(preco)
+    );
+
+    adicionarLinhaResultado(
+      "Fonte",
+      "INE · Indicador 0014763 · " +
+      (mercadoINE.periodo || "Período não disponível")
+    );
+
+    adicionarLinhaResultado(
+      "Nota metodológica",
+      "Referência matemática ilustrativa baseada em " +
+      "transações de alojamentos familiares. " +
+      "Não representa o valor comercial do terreno, " +
+      "uma avaliação imobiliária ou o potencial construtivo."
+    );
+
+  } else {
+    adicionarLinhaResultado(
+      "Referência imobiliária ilustrativa",
+      "Indisponível: freguesia ou dados oficiais não identificados."
+    );
   }
 
-  atualizarInterfaceMercado();
-}
+  atualizarImagensRelatorio();
 
+  return m;
+}
+  
 /* =========================================================
    14. SELEÇÃO DE LOCALIZAÇÃO
    ========================================================= */
