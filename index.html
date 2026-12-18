@@ -2267,8 +2267,10 @@ async function consultarProximidade(
 }
 
 /* =========================================================
-   13. INDICADORES OFICIAIS DO INE
+   13. INE, CAOP 2025 E REFERÊNCIA IMOBILIÁRIA
    ========================================================= */
+
+const CAOP_URL = "./freguesias_porto.geojson";
 
 const mercadoINE = {
   periodo: null,
@@ -2279,6 +2281,17 @@ const mercadoINE = {
   estado: "carregando"
 };
 
+let freguesiasCAOP = [];
+let freguesiaAtual = null;
+let estadoCAOP = "carregando";
+let estadoPrecos = "carregando";
+
+const precosFreguesiaINE = new Map();
+
+let carregamentoINE = null;
+let carregamentoCAOP = null;
+let referenciaAtual = null;
+
 function formatarPrecoINE(valor) {
   return Number.isFinite(valor)
     ? valor.toLocaleString("pt-PT", {
@@ -2287,177 +2300,48 @@ function formatarPrecoINE(valor) {
     : "Não disponível";
 }
 
-function atualizarInterfaceMercado() {
-  escrever(
-    "market-location",
-    "Porto (município)"
-  );
-
-  escrever(
-    "market-total",
-    formatarPrecoINE(
-      mercadoINE.total
-    )
-  );
-
-  escrever(
-    "market-new",
-    formatarPrecoINE(
-      mercadoINE.novos
-    )
-  );
-
-  escrever(
-    "market-existing",
-    formatarPrecoINE(
-      mercadoINE.existentes
-    )
-  );
-
-  escrever(
-    "market-period",
-    mercadoINE.periodo ||
-    "Não disponível"
-  );
-
-  const status =
-    mercadoINE.estado === "pronto"
-      ? "Dados oficiais carregados. " +
-        "Última atualização da fonte: " +
-        (mercadoINE.atualizado || "não indicada") +
-        "."
-      : "Não foi possível consultar os dados oficiais neste momento.";
-
-  escrever(
-    "market-status",
-    status
-  );
+function formatarEuros(valor) {
+  return Number.isFinite(valor)
+    ? valor.toLocaleString("pt-PT", {
+        style: "currency",
+        currency: "EUR"
+      })
+    : "Não disponível";
 }
 
-  async function carregarIndicadoresINE() {
-  try {
-    const controller = new AbortController();
-
-    const timer = setTimeout(
-      () => controller.abort(),
-      15000
-    );
-
-    let response;
-
-    try {
-      response = await fetch(INE_URL, {
-        signal: controller.signal,
-        cache: "no-store"
-      });
-    } finally {
-      clearTimeout(timer);
-    }
-
-    if (!response.ok) {
-      throw Error("API do INE indisponível");
-    }
-
-    const resposta = await response.json();
-
-    const indicador = Array.isArray(resposta)
-      ? resposta.find(
-          item => item.IndicadorCod === "0014763"
-        )
-      : null;
-
-    if (
-      !indicador ||
-      !indicador.Dados ||
-      typeof indicador.Dados !== "object"
-    ) {
-      throw Error("Estrutura inesperada da API");
-    }
-
-    const periodo =
-      indicador.UltimoPref &&
-      indicador.Dados[indicador.UltimoPref]
-        ? indicador.UltimoPref
-        : Object.keys(indicador.Dados)[0];
-
-    const registos = indicador.Dados[periodo];
-
-    if (!Array.isArray(registos)) {
-      throw Error("Registos indisponíveis");
-    }
-
-    const porto = registos.filter(
-      item =>
-        item.geocod === INE_PORTO_CODE &&
-        item.geodsg === "Porto"
-    );
-
-    function obterValor(codigo) {
-      const registo = porto.find(
-        item => item.dim_3 === codigo
-      );
-
-      if (!registo) return null;
-
-      const valor = Number(registo.valor);
-
-      return Number.isFinite(valor)
-        ? valor
-        : null;
-    }
-
-    mercadoINE.periodo = periodo;
-
-    mercadoINE.atualizado =
-      indicador.DataUltimoAtualizacao || null;
-
-    mercadoINE.total = obterValor("H1");
-    mercadoINE.novos = obterValor("H11");
-    mercadoINE.existentes = obterValor("H12");
-
-    if (
-      mercadoINE.total === null &&
-      mercadoINE.novos === null &&
-      mercadoINE.existentes === null
-    ) {
-      throw Error("Valores do Porto não encontrados");
-    }
-
-    mercadoINE.estado = "pronto";
-
-  } catch (erro) {
-    console.error("Indicadores INE:", erro);
-    mercadoINE.estado = "erro";
-  }
-
-  atualizarInterfaceMercado();
-}
-
-  /* 13A. FREGUESIAS CAOP E REFERÊNCIA IMOBILIÁRIA */
-
-const CAOP_URL = "./freguesias_porto.geojson";
-
-let freguesiasCAOP = [];
-let freguesiaAtual = null;
-let precoFreguesiaAtual = null;
-let periodoPrecoFreguesia = null;
-
-const precosFreguesiaINE = new Map();
+/* IDENTIFICAÇÃO ESPACIAL PELA CAOP */
 
 function pontoNoAnel(x, y, anel) {
+  if (!Array.isArray(anel) || anel.length < 3) {
+    return false;
+  }
+
   let dentro = false;
 
-  for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
-    const xi = anel[i][0];
-    const yi = anel[i][1];
-    const xj = anel[j][0];
-    const yj = anel[j][1];
+  for (
+    let i = 0, j = anel.length - 1;
+    i < anel.length;
+    j = i++
+  ) {
+    const a = anel[i];
+    const b = anel[j];
+
+    if (!Array.isArray(a) || !Array.isArray(b)) {
+      continue;
+    }
+
+    const xi = a[0];
+    const yi = a[1];
+    const xj = b[0];
+    const yj = b[1];
 
     if ((yi > y) !== (yj > y)) {
       const intersecao =
-        (xj - xi) * (y - yi) / (yj - yi) + xi;
+        xi + (y - yi) * (xj - xi) / (yj - yi);
 
-      if (x < intersecao) dentro = !dentro;
+      if (x < intersecao) {
+        dentro = !dentro;
+      }
     }
   }
 
@@ -2483,6 +2367,13 @@ function pontoNoPoligono(x, y, poligono) {
 }
 
 function identificarFreguesiaCAOP(lat, lng) {
+  if (
+    !Number.isFinite(lat) ||
+    !Number.isFinite(lng)
+  ) {
+    return null;
+  }
+
   for (const feature of freguesiasCAOP) {
     const geometria = feature.geometry;
 
@@ -2495,103 +2386,557 @@ function identificarFreguesiaCAOP(lat, lng) {
           ? geometria.coordinates
           : [];
 
-    if (poligonos.some(p => pontoNoPoligono(lng, lat, p))) {
-      return feature.properties;
+    if (
+      poligonos.some(poligono =>
+        pontoNoPoligono(lng, lat, poligono)
+      )
+    ) {
+      return feature.properties || null;
     }
   }
 
   return null;
 }
 
-async function carregarFreguesiasCAOP() {
-  try {
-    const resposta = await fetch(CAOP_URL);
+function codigoINEFreguesia(freguesia) {
+  const codigo = String(
+    freguesia?.dtmnfr || ""
+  ).trim();
 
-    if (!resposta.ok) {
-      throw Error("CAOP indisponível");
-    }
-
-    const dados = await resposta.json();
-
-    if (
-      dados.type !== "FeatureCollection" ||
-      !Array.isArray(dados.features) ||
-      dados.features.length !== 7
-    ) {
-      throw Error("GeoJSON inesperado");
-    }
-
-    freguesiasCAOP = dados.features;
-
-    if (ultimoPonto) {
-      atualizarFreguesiaSelecionada(
-        ultimoPonto.lat,
-        ultimoPonto.lng
-      );
-    }
-
-  } catch (erro) {
-    console.error("CAOP:", erro);
-    freguesiasCAOP = [];
+  if (!/^1312\d{2}$/.test(codigo)) {
+    return null;
   }
+
+  return "11A" + codigo;
 }
 
+/* CARREGAMENTO DOS LIMITES ADMINISTRATIVOS */
+
+async function carregarFreguesiasCAOP() {
+  if (carregamentoCAOP) {
+    return carregamentoCAOP;
+  }
+
+  carregamentoCAOP = (async () => {
+    try {
+      const resposta = await fetch(CAOP_URL, {
+        cache: "no-store"
+      });
+
+      if (!resposta.ok) {
+        throw Error("Ficheiro CAOP indisponível");
+      }
+
+      const dados = await resposta.json();
+
+      if (
+        dados.type !== "FeatureCollection" ||
+        !Array.isArray(dados.features) ||
+        dados.features.length !== 7
+      ) {
+        throw Error("Estrutura CAOP inesperada");
+      }
+
+      const codigos = new Set();
+
+      for (const feature of dados.features) {
+        const p = feature.properties || {};
+
+        if (
+          p.municipio !== "Porto" ||
+          !codigoINEFreguesia(p) ||
+          !["Polygon", "MultiPolygon"].includes(
+            feature.geometry?.type
+          )
+        ) {
+          throw Error("Freguesia CAOP inválida");
+        }
+
+        codigos.add(p.dtmnfr);
+      }
+
+      if (codigos.size !== 7) {
+        throw Error("Códigos CAOP duplicados");
+      }
+
+      freguesiasCAOP = dados.features;
+      estadoCAOP = "pronto";
+
+      if (ultimoPonto) {
+        atualizarFreguesiaSelecionada(
+          ultimoPonto.lat,
+          ultimoPonto.lng
+        );
+      }
+
+      atualizarReferenciaImobiliaria();
+
+    } catch (erro) {
+      console.error("CAOP 2025:", erro);
+      estadoCAOP = "erro";
+      freguesiasCAOP = [];
+
+      if (ultimoPonto) {
+        campos.freguesia.textContent =
+          "Limites administrativos indisponíveis";
+      }
+
+      atualizarReferenciaImobiliaria();
+    }
+  })();
+
+  return carregamentoCAOP;
+}
+
+/* CONSULTA OFICIAL AO INE */
+
+function atualizarInterfaceMercado() {
+  const freguesia = freguesiaAtual;
+
+  const codigo = codigoINEFreguesia(freguesia);
+
+  const precoLocal = codigo
+    ? precosFreguesiaINE.get(codigo)
+    : null;
+
+  const existeLocal =
+    Number.isFinite(precoLocal) && precoLocal > 0;
+
+  escrever(
+    "market-location",
+    existeLocal
+      ? freguesia.freguesia
+      : "Porto (município)"
+  );
+
+  escrever(
+    "market-total",
+    formatarPrecoINE(
+      existeLocal ? precoLocal : mercadoINE.total
+    )
+  );
+
+  escrever(
+    "market-new",
+    formatarPrecoINE(mercadoINE.novos)
+  );
+
+  escrever(
+    "market-existing",
+    formatarPrecoINE(mercadoINE.existentes)
+  );
+
+  escrever(
+    "market-period",
+    mercadoINE.periodo || "Não disponível"
+  );
+
+  const mensagem =
+    mercadoINE.estado === "pronto"
+      ? existeLocal
+        ? "Preço total da freguesia selecionada. " +
+          "Valores de alojamentos novos e existentes " +
+          "referem-se ao município do Porto."
+        : "Sem preço local disponível. " +
+          "O indicador apresentado é municipal."
+      : "Não foi possível consultar o INE.";
+
+  escrever("market-status", mensagem);
+}
+
+async function carregarIndicadoresINE() {
+  if (carregamentoINE) {
+    return carregamentoINE;
+  }
+
+  carregamentoINE = (async () => {
+    const controller = new AbortController();
+
+    const timer = setTimeout(
+      () => controller.abort(),
+      15000
+    );
+
+    try {
+      const resposta = await fetch(INE_URL, {
+        signal: controller.signal,
+        cache: "no-store"
+      });
+
+      if (!resposta.ok) {
+        throw Error("API do INE indisponível");
+      }
+
+      const json = await resposta.json();
+
+      const indicador = Array.isArray(json)
+        ? json.find(item =>
+            String(item.IndicadorCod) === "0014763"
+          )
+        : null;
+
+      if (!indicador?.Dados) {
+        throw Error("Indicador não encontrado");
+      }
+
+      const periodos = Object.keys(indicador.Dados);
+
+      const periodo =
+        indicador.UltimoPref &&
+        indicador.Dados[indicador.UltimoPref]
+          ? indicador.UltimoPref
+          : periodos.sort().at(-1);
+
+      const registos = indicador.Dados[periodo];
+
+      if (!Array.isArray(registos)) {
+        throw Error("Registos INE inválidos");
+      }
+
+      function valorRegisto(item) {
+        if (
+          item?.valor === null ||
+          item?.valor === undefined ||
+          String(item.valor).trim() === ""
+        ) {
+          return null;
+        }
+
+        const valor = Number(
+          String(item.valor).replace(",", ".")
+        );
+
+        return Number.isFinite(valor) && valor > 0
+          ? valor
+          : null;
+      }
+
+      function obterValor(geocod, categoria) {
+        const registo = registos.find(item =>
+          String(item.geocod) === geocod &&
+          String(item.dim_3) === categoria
+        );
+
+        return valorRegisto(registo);
+      }
+
+      mercadoINE.periodo = periodo;
+
+      mercadoINE.atualizado =
+        indicador.DataUltimoAtualizacao || null;
+
+      mercadoINE.total =
+        obterValor(INE_PORTO_CODE, "H1");
+
+      mercadoINE.novos =
+        obterValor(INE_PORTO_CODE, "H11");
+
+      mercadoINE.existentes =
+        obterValor(INE_PORTO_CODE, "H12");
+
+      precosFreguesiaINE.clear();
+
+      const codigos = [
+        "131202",
+        "131203",
+        "131210",
+        "131211",
+        "131216",
+        "131217",
+        "131218"
+      ];
+
+      for (const codigo of codigos) {
+        const geocod = "11A" + codigo;
+
+        const preco = obterValor(geocod, "H1");
+
+        if (preco !== null) {
+          precosFreguesiaINE.set(geocod, preco);
+        }
+      }
+
+      if (
+        mercadoINE.total === null &&
+        precosFreguesiaINE.size === 0
+      ) {
+        throw Error("Preços não encontrados");
+      }
+
+      mercadoINE.estado = "pronto";
+      estadoPrecos = "pronto";
+
+    } catch (erro) {
+      console.error("INE:", erro);
+
+      mercadoINE.estado = "erro";
+      estadoPrecos = "erro";
+
+    } finally {
+      clearTimeout(timer);
+
+      atualizarInterfaceMercado();
+      atualizarReferenciaImobiliaria();
+    }
+  })();
+
+  return carregamentoINE;
+}
+
+/* FREGUESIA DA LOCALIZAÇÃO */
+
 function atualizarFreguesiaSelecionada(lat, lng) {
-  freguesiaAtual = identificarFreguesiaCAOP(lat, lng);
+  freguesiaAtual =
+    identificarFreguesiaCAOP(lat, lng);
 
-  campos.freguesia.textContent = freguesiaAtual
-    ? freguesiaAtual.freguesia
-    : "Não identificada na CAOP 2025";
+  campos.freguesia.textContent =
+    freguesiaAtual
+      ? freguesiaAtual.freguesia
+      : estadoCAOP === "carregando"
+        ? "A identificar pela CAOP..."
+        : "Não identificada na CAOP 2025";
 
+  atualizarInterfaceMercado();
   atualizarReferenciaImobiliaria();
 }
 
-function atualizarReferenciaImobiliaria() {
-  const codigo = freguesiaAtual?.dtmnfr;
+/* LOCALIZAÇÃO REPRESENTATIVA DA GEOMETRIA */
 
-  precoFreguesiaAtual = codigo
-    ? precosFreguesiaINE.get(codigo) ?? null
-    : null;
+function pontoRepresentativoGeometria(geometry) {
+  if (!geometry) return null;
+
+  const poligonos =
+    geometry.type === "Polygon"
+      ? [geometry.coordinates]
+      : geometry.type === "MultiPolygon"
+        ? geometry.coordinates
+        : [];
+
+  let melhor = null;
+  let maiorArea = -1;
+
+  for (const poligono of poligonos) {
+    const anel = poligono?.[0];
+
+    if (!Array.isArray(anel) || anel.length < 3) {
+      continue;
+    }
+
+    let soma = 0;
+    let cx = 0;
+    let cy = 0;
+
+    for (let i = 0; i < anel.length - 1; i++) {
+      const a = anel[i];
+      const b = anel[i + 1];
+
+      const cruz =
+        a[0] * b[1] - b[0] * a[1];
+
+      soma += cruz;
+      cx += (a[0] + b[0]) * cruz;
+      cy += (a[1] + b[1]) * cruz;
+    }
+
+    const area = Math.abs(soma);
+
+    if (area <= maiorArea || Math.abs(soma) < 1e-15) {
+      continue;
+    }
+
+    const lng = cx / (3 * soma);
+    const lat = cy / (3 * soma);
+
+    if (
+      pontoNoPoligono(lng, lat, poligono)
+    ) {
+      melhor = { lat, lng };
+      maiorArea = area;
+    }
+  }
+
+  return melhor;
+}
+
+/* REFERÊNCIA IMOBILIÁRIA NO PAINEL E PDF */
+
+function atualizarReferenciaImobiliaria() {
+  document.querySelectorAll(
+    ".referencia-imobiliaria"
+  ).forEach(el => el.remove());
+
+  referenciaAtual = null;
 
   if (!geometriaAtiva) return;
 
-  const area = medirGeometria(geometriaAtiva).area;
+  const ponto =
+    pontoRepresentativoGeometria(geometriaAtiva);
 
-  document.querySelectorAll(".referencia-imobiliaria")
-    .forEach(el => el.remove());
+  const freguesia = ponto
+    ? identificarFreguesiaCAOP(
+        ponto.lat,
+        ponto.lng
+      )
+    : null;
+
+  let area;
+
+  try {
+    area = medirGeometria(geometriaAtiva).area;
+  } catch (erro) {
+    return;
+  }
+
+  const codigo = codigoINEFreguesia(freguesia);
+
+  const preco = codigo
+    ? precosFreguesiaINE.get(codigo)
+    : null;
+
+  const valido =
+    Number.isFinite(preco) &&
+    preco > 0 &&
+    Number.isFinite(area) &&
+    area > 0;
+
+  const valor = valido
+    ? area * preco
+    : null;
+
+  referenciaAtual = {
+    freguesia: freguesia?.freguesia || null,
+    codigo,
+    area,
+    preco: valido ? preco : null,
+    valor,
+    periodo: mercadoINE.periodo
+  };
 
   const bloco = document.createElement("div");
-  bloco.className = "info-row referencia-imobiliaria";
+
+  bloco.className =
+    "info-row referencia-imobiliaria";
 
   const titulo = document.createElement("span");
   titulo.className = "info-label";
-  titulo.textContent = "Referência imobiliária ilustrativa";
 
-  const valor = document.createElement("strong");
+  titulo.textContent =
+    "Referência imobiliária ilustrativa";
 
-  valor.textContent =
-    Number.isFinite(precoFreguesiaAtual) &&
-    precoFreguesiaAtual > 0
-      ? (area * precoFreguesiaAtual).toLocaleString(
-          "pt-PT",
-          { style: "currency", currency: "EUR" }
-        )
-      : "Preço da freguesia indisponível";
+  const resultado = document.createElement("strong");
+
+  resultado.textContent = valido
+    ? formatarEuros(valor)
+    : "Referência indisponível";
+
+  resultado.style.display = "block";
+  resultado.style.marginTop = "5px";
+  resultado.style.fontSize = "17px";
+  resultado.style.color = "#12408F";
+
+  const detalhes = document.createElement("p");
+  detalhes.className = "small";
+
+  detalhes.textContent = valido
+    ? "Freguesia: " + freguesia.freguesia +
+      ". Cálculo: " +
+      formatarNumero(area) + " m² × " +
+      formatarPrecoINE(preco) +
+      ". INE 0014763, período " +
+      (mercadoINE.periodo || "não indicado") + "."
+    : "Não foi possível obter uma referência " +
+      "estatística válida para a freguesia " +
+      "da geometria analisada.";
 
   const nota = document.createElement("p");
   nota.className = "small";
 
   nota.textContent =
-    "Referência matemática ilustrativa baseada no preço " +
-    "mediano de transações de alojamentos familiares " +
-    "publicado pelo INE. Não representa uma avaliação " +
-    "do terreno nem o seu preço provável de venda.";
+    "Valor meramente ilustrativo, baseado em " +
+    "transações de alojamentos familiares. " +
+    "Não representa o valor comercial do terreno, " +
+    "uma avaliação oficial ou o seu potencial " +
+    "construtivo. Condicionantes patrimoniais e " +
+    "urbanísticas não são monetizadas neste cálculo.";
 
-  bloco.append(titulo, valor, nota);
+  bloco.append(
+    titulo,
+    resultado,
+    detalhes,
+    nota
+  );
 
-  document.getElementById("area-report")
-    .appendChild(bloco);
+  const relatorio =
+    document.getElementById("area-report");
+
+  if (relatorio) {
+    relatorio.appendChild(bloco);
+  }
 }
+
+/* INTEGRAÇÃO COM AS FUNÇÕES EXISTENTES */
+
+function integrarReferenciaImobiliaria() {
+  const apresentarOriginal = apresentarMedidas;
+
+  apresentarMedidas = function(geometry, origem) {
+    const resultado =
+      apresentarOriginal(geometry, origem);
+
+    atualizarReferenciaImobiliaria();
+
+    return resultado;
+  };
+
+  const limparOriginal = limparSelecao;
+
+  limparSelecao = function(...args) {
+    const resultado = limparOriginal(...args);
+
+    referenciaAtual = null;
+
+    document.querySelectorAll(
+      ".referencia-imobiliaria"
+    ).forEach(el => el.remove());
+
+    return resultado;
+  };
+
+  const carregarCamadaOriginal = carregarCamada;
+  const camadasIniciadas = new Set();
+
+  carregarCamada = function(nome) {
+    if (camadasIniciadas.has(nome)) {
+      return Promise.resolve();
+    }
+
+    camadasIniciadas.add(nome);
+
+    return carregarCamadaOriginal(nome);
+  };
+}
+
+/* A INTEGRAÇÃO É FEITA APÓS A INICIALIZAÇÃO
+   DO SCRIPT, SEM SUBSTITUIR AS FERRAMENTAS SIG. */
+
+setTimeout(() => {
+  try {
+    integrarReferenciaImobiliaria();
+
+    if (geometriaAtiva) {
+      atualizarReferenciaImobiliaria();
+    }
+
+    console.info(
+      "Módulo CAOP/INE integrado."
+    );
+  } catch (erro) {
+    console.error(
+      "Integração CAOP/INE:",
+      erro
+    );
+  }
+}, 0);
   
 /* =========================================================
    14. SELEÇÃO DE LOCALIZAÇÃO
