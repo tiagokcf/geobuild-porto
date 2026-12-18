@@ -1738,17 +1738,7 @@ async function consultarUmaCamada(
           ]
         ) || "Subcategoria não identificada"
       );
-
-      const freguesia = valorPropriedade(
-        p,
-        ["freguesia"]
-      );
-
-      if (freguesia) {
-        campos.freguesia.textContent =
-          freguesia;
-      }
-
+      
     } else {
       escrever(
         campo,
@@ -2442,6 +2432,166 @@ function atualizarInterfaceMercado() {
 
   atualizarInterfaceMercado();
 }
+
+  /* 13A. FREGUESIAS CAOP E REFERÊNCIA IMOBILIÁRIA */
+
+const CAOP_URL = "./freguesias_porto.geojson";
+
+let freguesiasCAOP = [];
+let freguesiaAtual = null;
+let precoFreguesiaAtual = null;
+let periodoPrecoFreguesia = null;
+
+const precosFreguesiaINE = new Map();
+
+function pontoNoAnel(x, y, anel) {
+  let dentro = false;
+
+  for (let i = 0, j = anel.length - 1; i < anel.length; j = i++) {
+    const xi = anel[i][0];
+    const yi = anel[i][1];
+    const xj = anel[j][0];
+    const yj = anel[j][1];
+
+    if ((yi > y) !== (yj > y)) {
+      const intersecao =
+        (xj - xi) * (y - yi) / (yj - yi) + xi;
+
+      if (x < intersecao) dentro = !dentro;
+    }
+  }
+
+  return dentro;
+}
+
+function pontoNoPoligono(x, y, poligono) {
+  if (!Array.isArray(poligono) || !poligono.length) {
+    return false;
+  }
+
+  if (!pontoNoAnel(x, y, poligono[0])) {
+    return false;
+  }
+
+  for (let i = 1; i < poligono.length; i++) {
+    if (pontoNoAnel(x, y, poligono[i])) {
+      return false;
+    }
+  }
+
+  return true;
+}
+
+function identificarFreguesiaCAOP(lat, lng) {
+  for (const feature of freguesiasCAOP) {
+    const geometria = feature.geometry;
+
+    if (!geometria) continue;
+
+    const poligonos =
+      geometria.type === "Polygon"
+        ? [geometria.coordinates]
+        : geometria.type === "MultiPolygon"
+          ? geometria.coordinates
+          : [];
+
+    if (poligonos.some(p => pontoNoPoligono(lng, lat, p))) {
+      return feature.properties;
+    }
+  }
+
+  return null;
+}
+
+async function carregarFreguesiasCAOP() {
+  try {
+    const resposta = await fetch(CAOP_URL);
+
+    if (!resposta.ok) {
+      throw Error("CAOP indisponível");
+    }
+
+    const dados = await resposta.json();
+
+    if (
+      dados.type !== "FeatureCollection" ||
+      !Array.isArray(dados.features) ||
+      dados.features.length !== 7
+    ) {
+      throw Error("GeoJSON inesperado");
+    }
+
+    freguesiasCAOP = dados.features;
+
+    if (ultimoPonto) {
+      atualizarFreguesiaSelecionada(
+        ultimoPonto.lat,
+        ultimoPonto.lng
+      );
+    }
+
+  } catch (erro) {
+    console.error("CAOP:", erro);
+    freguesiasCAOP = [];
+  }
+}
+
+function atualizarFreguesiaSelecionada(lat, lng) {
+  freguesiaAtual = identificarFreguesiaCAOP(lat, lng);
+
+  campos.freguesia.textContent = freguesiaAtual
+    ? freguesiaAtual.freguesia
+    : "Não identificada na CAOP 2025";
+
+  atualizarReferenciaImobiliaria();
+}
+
+function atualizarReferenciaImobiliaria() {
+  const codigo = freguesiaAtual?.dtmnfr;
+
+  precoFreguesiaAtual = codigo
+    ? precosFreguesiaINE.get(codigo) ?? null
+    : null;
+
+  if (!geometriaAtiva) return;
+
+  const area = medirGeometria(geometriaAtiva).area;
+
+  document.querySelectorAll(".referencia-imobiliaria")
+    .forEach(el => el.remove());
+
+  const bloco = document.createElement("div");
+  bloco.className = "info-row referencia-imobiliaria";
+
+  const titulo = document.createElement("span");
+  titulo.className = "info-label";
+  titulo.textContent = "Referência imobiliária ilustrativa";
+
+  const valor = document.createElement("strong");
+
+  valor.textContent =
+    Number.isFinite(precoFreguesiaAtual) &&
+    precoFreguesiaAtual > 0
+      ? (area * precoFreguesiaAtual).toLocaleString(
+          "pt-PT",
+          { style: "currency", currency: "EUR" }
+        )
+      : "Preço da freguesia indisponível";
+
+  const nota = document.createElement("p");
+  nota.className = "small";
+
+  nota.textContent =
+    "Referência matemática ilustrativa baseada no preço " +
+    "mediano de transações de alojamentos familiares " +
+    "publicado pelo INE. Não representa uma avaliação " +
+    "do terreno nem o seu preço provável de venda.";
+
+  bloco.append(titulo, valor, nota);
+
+  document.getElementById("area-report")
+    .appendChild(bloco);
+}
   
 /* =========================================================
    14. SELEÇÃO DE LOCALIZAÇÃO
@@ -2477,6 +2627,7 @@ function selecionarLocalizacao(
 
   campos.freguesia.textContent =
     "A identificar...";
+  atualizarFreguesiaSelecionada(lat, lng);
 
   campos.endereco.textContent =
     endereco ||
@@ -2532,6 +2683,11 @@ carregarCamada("declividade");
 
 carregarIndicadoresINE();
 
+carregarCamada("altitude");
+carregarCamada("declividade");
+carregarIndicadoresINE();
+carregarFreguesiasCAOP();
+  
 /* 16. MEDIÇÃO DE GEOMETRIAS */
 
 function anelProjetado(ring) {
