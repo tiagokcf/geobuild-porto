@@ -1,0 +1,70 @@
+{
+  "projeto": "Info Building Porto",
+  "fonte": "Instituto Nacional de Estatística",
+  "indicador": "0014763",
+  "descricao": "Valor mediano das vendas de alojamentos familiares nos últimos 12 meses",
+  "metodologia": "2022",
+  "unidade": "EUR/m2",
+  "periodo": "2.º Trimestre de 2026",
+  "data_atualizacao_fonte": "2026-10-23",
+  "tipo_imovel": "Alojamentos familiares",
+  "tipo_preco": "Transacoes efetivas",
+  "estatistica": "Mediana",
+  "municipio": {
+    "nome": "Porto",
+    "geocod": "11A1312",
+    "total": 3631,
+    "novos": 4005,
+    "existentes": 3415
+  },
+  "freguesias": [
+    {
+      "nome": "Bonfim",
+      "codigo_caop": "131202",
+      "geocod_ine": "11A131202",
+      "total": 3378
+    },
+    {
+      "nome": "Campanhã",
+      "codigo_caop": "131203",
+      "geocod_ine": "11A131203",
+      "total": null
+    },
+    {
+      "nome": "Paranhos",
+      "codigo_caop": "131210",
+      "geocod_ine": "11A131210",
+      "total": 3401
+    },
+    {
+      "nome": "Ramalde",
+      "codigo_caop": "131211",
+      "geocod_ine": "11A131211",
+      "total": 3636
+    },
+    {
+      "nome": "União das freguesias de Aldoar, Foz do Douro e Nevogilde",
+      "codigo_caop": "131216",
+      "geocod_ine": "11A131216",
+      "total": 4359
+    },
+    {
+      "nome": "União das freguesias de Cedofeita, Santo Ildefonso, Sé, Miragaia, São Nicolau e Vitória",
+      "codigo_caop": "131217",
+      "geocod_ine": "11A131217",
+      "total": 4160
+    },
+    {
+      "nome": "União das freguesias de Lordelo do Ouro e Massarelos",
+      "codigo_caop": "131218",
+      "geocod_ine": "11A131218",
+      "total": 3675
+    }
+  ],
+  "limitacoes": [
+    "Os indicadores referem-se a alojamentos familiares e não a terrenos.",
+    "Os valores não representam avaliações imobiliárias individuais.",
+    "A multiplicação da área de terreno pelo preço mediano de habitação constitui apenas uma referência matemática ilustrativa.",
+    "Os valores devem ser atualizados quando o INE publicar novos dados."
+  ]
+}
